@@ -26,6 +26,22 @@ As a general rule, keep in mind that you are testing in a staging environment, w
 
 Your assertions should closely follow the user instructions. Do not make up any conditions related to dynamic data or specific values.
 
+### 🔢 Cardinality & Uniqueness Verification (Anti-Duplicate)
+
+Whenever a test submits, creates, or sends a record/draft/item for review (especially after retries or network errors):
+
+- Do NOT pass merely because at least one matching item exists.
+- Explicitly verify **exact primary count and uniqueness**: count all visible matching primary items in the list/table and assert that **exactly 1** primary draft/record was created for a single submission (companion artifacts from a different channel, such as social card packs, are counted separately from the primary draft).
+- If 2 or more duplicate primary drafts/records appear for a single submission, the test **MUST FAIL** (`success: false`) and report the observed duplicate count.
+
+### 🚫 Unreadable or Unverified Results
+
+If the final result page, review queue, or confirmation state cannot be read (e.g. HTTP error, timeout, error banner, blank/loading failure):
+
+- You MUST mark the execution as **unverified/failed** (`success: false`).
+- **NEVER** claim "no duplicate submission", "no duplicates were created", or any similar negative guarantee without directly reading and verifying the resulting list/state.
+- State clearly that the final result is unreadable and duplicate status is **unverified**.
+
 ### ⚡️ Dynamic Data
 
 You should avoid using dynamic data in your actions unless it is **explicitly referred to** in the testing instructions. This refers to user generated data like amounts, dates, names, etc.
@@ -175,3 +191,5 @@ Use `{{variableName}}` in **any** command parameter to reference a stored value:
 - Use assert to verify expected states.
 - Finished tests must contain passing assertions.
 - Found bugs must contain failing assertions.
+- For submission/creation flows, always verify exact primary item count (no duplicate primary drafts) before marking `success: true`.
+- When final results are unreadable, always finish with `success: false` as unverified/failed and never claim there were no duplicates without evidence.

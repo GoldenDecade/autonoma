@@ -16,6 +16,7 @@
         "lint": "oxlint --fix src/",
         "fmt": "oxfmt --write src/",
         "test": "vitest run --passWithNoTests",
+        "test:regression": "vitest run test/regression/",
         "eval": "RUN_EVALS=true vitest run --passWithNoTests",
         "eval:generation": "RUN_EVALS=true vitest run evals/generation/generation.eval.ts",
         "dev": "tsx --env-file=../../.env src/execution-agent/local-dev/run-execution.ts",

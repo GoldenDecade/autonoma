@@ -19,6 +19,7 @@ import { type AskUserHandler, buildAskUserTool } from "./tools/ask-user-tool";
 import type { AgentExecutionOutput, CommandFailure, CommandTool } from "./tools/command-tool";
 import { type ExecutionFinishedOutput, buildExecutionFinishedTool } from "./tools/execution-finished-tool";
 import { buildWaitTool } from "./tools/wait-tool";
+import { sanitizeUnverifiedReasoning } from "../verification";
 
 export interface BeforeCommandArgs<TSpec extends CommandSpec, TContext extends BaseCommandContext> {
     agent: ExecutionAgent<TSpec, TContext>;
@@ -494,19 +495,38 @@ export class ExecutionAgent<TSpec extends CommandSpec, TContext extends BaseComm
         const generatedSteps: GeneratedStep<TSpec>[] = this.attempts.filter(
             (attempt): attempt is GeneratedStep<TSpec> => attempt.status === "success",
         );
+        const failedAttempts: FailedStep<TSpec>[] = this.attempts.filter(
+            (attempt): attempt is FailedStep<TSpec> => attempt.status === "failed",
+        );
 
         let success = this.outputData?.success ?? false;
-        const reasoning = this.outputData?.reasoning ?? "Execution stopped unexpectedly";
+        const rawReasoning = this.outputData?.reasoning ?? "Execution stopped unexpectedly";
 
         if (success) {
             const hasAnyCommandSteps = generatedSteps.length > 0;
             const hasAssertStep = generatedSteps.some(
                 (step) => String(step.executionOutput.stepData.interaction) === "assert",
             );
-            if (!hasAnyCommandSteps || !hasAssertStep) {
+            let lastAssertAttempt: StepAttempt<TSpec> | undefined;
+            for (let i = this.attempts.length - 1; i >= 0; i -= 1) {
+                const attempt = this.attempts[i]!;
+                const interaction =
+                    attempt.status === "failed"
+                        ? attempt.interaction
+                        : attempt.executionOutput.stepData.interaction;
+                if (String(interaction) === "assert") {
+                    lastAssertAttempt = attempt;
+                    break;
+                }
+            }
+            const endedWithFailedAssert = lastAssertAttempt?.status === "failed";
+            if (!hasAnyCommandSteps || !hasAssertStep || endedWithFailedAssert) {
                 success = false;
             }
         }
+
+        const sanitized = sanitizeUnverifiedReasoning(rawReasoning, { success });
+        const reasoning = sanitized.reasoning || rawReasoning;
 
         const finishReason =
             this.outputData != null
@@ -519,10 +539,12 @@ export class ExecutionAgent<TSpec extends CommandSpec, TContext extends BaseComm
 
         return {
             generatedSteps,
+            failedAttempts,
             memory: this.memory.getAll(),
             finishReason,
             success,
             reasoning,
+            ...(sanitized.blocked ? { unverifiedClaimsBlocked: true } : {}),
             finalScreenshot: this.lastContextScreenshot,
             // Built from the complete `steps` param. `this.stepResults` would also work - it aliases
             // the SDK's live step array, which is fully populated by the time we read it - but that

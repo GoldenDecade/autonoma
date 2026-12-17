@@ -71,6 +71,9 @@ export interface ExecutionResult<TSpec extends CommandSpec> {
     /** The results of the steps that were executed */
     generatedSteps: GeneratedStep<TSpec>[];
 
+    /** Failed command attempts recorded during execution (e.g. failed assertions, driver errors) */
+    failedAttempts?: FailedStep<TSpec>[];
+
     /** The final state of the agent's memory (extracted variables) */
     memory: Record<string, string>;
 
@@ -82,6 +85,9 @@ export interface ExecutionResult<TSpec extends CommandSpec> {
 
     /** Reasoning provided by the model when finishing */
     reasoning?: string;
+
+    /** True when an unverified claim (such as claiming no duplicate submission without evidence) was blocked */
+    unverifiedClaimsBlocked?: boolean;
 
     /** The screenshot taken at the start of the final agent iteration - what the model saw when it decided to finish */
     finalScreenshot?: Screenshot;
