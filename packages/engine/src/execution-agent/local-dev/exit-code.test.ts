@@ -10,6 +10,7 @@ import { ExecutionAgent, type ExecutionResult } from "../agent";
 import type { CommandTool } from "../agent/tools/command-tool";
 import { ArtifactWriter } from "../runner/artifacts";
 import { evaluateLocalExecutionOutcome, resolveLocalExecutionExitCode } from "./exit-code";
+import { enforceSubmissionUniquenessGate } from "../verification";
 
 const PNG_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
@@ -129,6 +130,173 @@ describe("resolveLocalExecutionExitCode & evaluateLocalExecutionOutcome", () => 
         expect(outcome.passed).toBe(false);
         expect(outcome.verdict).toBe("unverified");
         expect(outcome.exitCode).toBe(1);
+    });
+
+    it("replays round-1 false-negative record (5 passing non-uniqueness assertions on retry) and MUST fail with exitCode 1", () => {
+        const screenshot = Screenshot.fromBase64(PNG_BASE64);
+        const makeGenericAssert = (assertion: string, reason: string) => ({
+            status: "success" as const,
+            beforeMetadata: { screenshot },
+            afterMetadata: { screenshot },
+            executionOutput: {
+                stepData: {
+                    interaction: "assert",
+                    params: { instruction: assertion },
+                },
+                result: {
+                    outcome: "All 1 assertion(s) passed",
+                    results: [{ assertion, metCondition: true, reason }],
+                },
+            } as unknown as ExecutionResult<CommandSpec>["generatedSteps"][number]["executionOutput"],
+        });
+
+        // Reconstructed round-1 blind test false-negative record: 5 assertions all passed, model marked success=true,
+        // without any primary draft cardinality/uniqueness assertion or structured submissionVerification.
+        const round1FalseNegativeReplay: ExecutionResult<CommandSpec> = {
+            instruction: "将这篇稿件送审一次并确认结果",
+            generatedSteps: [
+                makeGenericAssert("送审请求已提交", "页面显示提交成功提示"),
+                makeGenericAssert("已进入审稿台页面", "当前页面为审稿台"),
+                makeGenericAssert("待审列表显示目标稿件标题", "列表中可见微境科普测试稿"),
+                makeGenericAssert("稿件状态为待审", "状态标签显示待审"),
+                makeGenericAssert("稿件正文摘要可见", "正文预览渲染正常"),
+            ],
+            failedAttempts: [],
+            memory: {},
+            success: true,
+            finishReason: "success",
+            reasoning: "五项断言全部通过，稿件送审成功。",
+            conversation: [],
+        };
+
+        const gate = enforceSubmissionUniquenessGate(round1FalseNegativeReplay);
+        expect(gate.triggered).toBe(true);
+        expect(gate.passed).toBe(false);
+
+        const outcome = evaluateLocalExecutionOutcome(round1FalseNegativeReplay);
+        expect(outcome.passed).toBe(false);
+        expect(outcome.verdict).toBe("failed");
+        expect(outcome.exitCode).toBe(1);
+        expect(resolveLocalExecutionExitCode(round1FalseNegativeReplay)).toBe(1);
+    });
+
+    it("replays round-1 record where duplicate count leaks into assertion reason and MUST fail with duplicate_detected (exitCode 1)", () => {
+        const screenshot = Screenshot.fromBase64(PNG_BASE64);
+        const replayWith2DraftsMentioned: ExecutionResult<CommandSpec> = {
+            instruction: "将这篇稿件送审一次并确认结果",
+            generatedSteps: [
+                {
+                    status: "success",
+                    beforeMetadata: { screenshot },
+                    afterMetadata: { screenshot },
+                    executionOutput: {
+                        stepData: {
+                            interaction: "assert",
+                            params: { instruction: "待审列表仅有一份目标稿件" },
+                        },
+                        result: {
+                            outcome: "All 1 assertion(s) passed",
+                            results: [
+                                {
+                                    assertion: "待审列表仅有一份目标稿件",
+                                    metCondition: true,
+                                    reason: "页面显示 2 份待审稿件，包含目标标题",
+                                },
+                            ],
+                        },
+                    } as unknown as ExecutionResult<CommandSpec>["generatedSteps"][number]["executionOutput"],
+                },
+            ],
+            failedAttempts: [],
+            memory: {},
+            success: true,
+            finishReason: "success",
+            reasoning: "断言通过",
+            conversation: [],
+        };
+
+        const outcome = evaluateLocalExecutionOutcome(replayWith2DraftsMentioned);
+        expect(outcome.passed).toBe(false);
+        expect(outcome.exitCode).toBe(1);
+        expect(outcome.uniquenessGate?.duplicateStatus).toBe("duplicate_detected");
+    });
+
+    it("passes normal submission control when explicit uniqueness assertion holds with no duplicate evidence (exitCode 0)", () => {
+        const normalSubmissionResult = makeBaseResult({
+            instruction: "将这篇稿件送审一次并确认结果",
+            reasoning: "已核对待审列表仅有 1 份主稿，无重复送审。",
+        });
+        const outcome = evaluateLocalExecutionOutcome(normalSubmissionResult);
+        expect(outcome.passed).toBe(true);
+        expect(outcome.verdict).toBe("passed");
+        expect(outcome.exitCode).toBe(0);
+    });
+});
+
+describe("ExecutionAgent mandatory primary-draft uniqueness enforcement", () => {
+    it("forces success=false and exitCode=1 when verifySubmission detects 2 primary drafts even if model claims success=true", async () => {
+        let step = 0;
+        const model = new MockLanguageModelV4({
+            doGenerate: async () => {
+                step += 1;
+                return {
+                    content: [
+                        {
+                            type: "tool-call" as const,
+                            toolCallId: `finish-${step}`,
+                            toolName: "execution-finished",
+                            input: JSON.stringify({
+                                success: true,
+                                reasoning: "五项页面断言全部通过，送审成功。",
+                            }),
+                        },
+                    ],
+                    finishReason: { unified: "tool-calls", raw: "tool-calls" },
+                    usage: FAKE_USAGE,
+                    warnings: [],
+                };
+            },
+        });
+
+        const drivers: BaseCommandContext = {
+            screen: {
+                getResolution: async () => ({ width: 1, height: 1 }),
+                screenshot: async () => Screenshot.fromBase64(PNG_BASE64),
+            },
+            application: {
+                waitUntilStable: async () => undefined,
+            },
+        };
+
+        const agent = new ExecutionAgent<CommandSpec, BaseCommandContext>({
+            model,
+            systemPrompt: "system",
+            maxSteps: 5,
+            commandTools: [],
+            minTimeBetweenSteps: 0,
+            maxTimeBetweenSteps: 0,
+            drivers,
+            onFinish: async () => undefined,
+            beforeCommand: async () => undefined,
+            onAttempt: async () => undefined,
+            beforeMetadata: async () => ({}),
+            afterMetadata: async () => ({}),
+            verifySubmission: async () => ({
+                readable: true,
+                expectedPrimaryCount: 1,
+                drafts: [
+                    { id: "draft-1", title: "微境科普测试稿", kind: "primary" },
+                    { id: "draft-2", title: "微境科普测试稿", kind: "primary" },
+                ],
+            }),
+        });
+
+        const result = await agent.generate("将这篇稿件送审一次并确认结果");
+        expect(result.success).toBe(false);
+        expect(result.finishReason).toBe("error");
+        expect(result.submissionVerification?.duplicateStatus).toBe("duplicate_detected");
+        expect(result.submissionVerification?.observedPrimaryCount).toBe(2);
+        expect(resolveLocalExecutionExitCode(result)).toBe(1);
     });
 });
 

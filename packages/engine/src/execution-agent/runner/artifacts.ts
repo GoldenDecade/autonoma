@@ -122,6 +122,10 @@ export class ArtifactWriter {
                 exitCode: outcome.exitCode,
                 reasoning: executionResult.reasoning ?? outcome.reason,
                 unverifiedClaimsBlocked: executionResult.unverifiedClaimsBlocked ?? false,
+                ...(executionResult.submissionVerification != null
+                    ? { submissionVerification: executionResult.submissionVerification }
+                    : {}),
+                ...(outcome.uniquenessGate != null ? { uniquenessGate: outcome.uniquenessGate } : {}),
                 generatedStepCount: executionResult.generatedSteps.length,
                 failedAttemptCount: executionResult.failedAttempts?.length ?? 0,
             };

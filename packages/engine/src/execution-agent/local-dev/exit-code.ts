@@ -1,6 +1,10 @@
 import type { CommandSpec } from "../../commands";
 import type { ExecutionResult } from "../agent";
-import { indicatesUnreadableResult } from "../verification";
+import {
+    type SubmissionUniquenessGateResult,
+    enforceSubmissionUniquenessGate,
+    indicatesUnreadableResult,
+} from "../verification";
 
 export type LocalExecutionVerdict = "passed" | "failed" | "unverified";
 
@@ -9,6 +13,7 @@ export interface LocalExecutionOutcome {
     exitCode: 0 | 1;
     verdict: LocalExecutionVerdict;
     reason: string;
+    uniquenessGate?: SubmissionUniquenessGateResult;
 }
 
 function hasPassingAssertStep<TSpec extends CommandSpec>(result: ExecutionResult<TSpec>): boolean {
@@ -94,11 +99,23 @@ export function evaluateLocalExecutionOutcome<TSpec extends CommandSpec>(
         };
     }
 
+    const uniquenessGate = enforceSubmissionUniquenessGate(result);
+    if (!uniquenessGate.passed) {
+        return {
+            passed: false,
+            exitCode: 1,
+            verdict: uniquenessGate.verdict === "unverified" ? "unverified" : "failed",
+            reason: uniquenessGate.reason ?? "Primary draft uniqueness gate failed",
+            uniquenessGate,
+        };
+    }
+
     return {
         passed: true,
         exitCode: 0,
         verdict: "passed",
         reason: reasoning,
+        uniquenessGate,
     };
 }
 

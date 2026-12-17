@@ -19,7 +19,13 @@ import { type AskUserHandler, buildAskUserTool } from "./tools/ask-user-tool";
 import type { AgentExecutionOutput, CommandFailure, CommandTool } from "./tools/command-tool";
 import { type ExecutionFinishedOutput, buildExecutionFinishedTool } from "./tools/execution-finished-tool";
 import { buildWaitTool } from "./tools/wait-tool";
-import { sanitizeUnverifiedReasoning } from "../verification";
+import {
+    type PrimarySubmissionVerificationInput,
+    type PrimarySubmissionVerificationResult,
+    enforceSubmissionUniquenessGate,
+    sanitizeUnverifiedReasoning,
+    verifyPrimarySubmission,
+} from "../verification";
 
 export interface BeforeCommandArgs<TSpec extends CommandSpec, TContext extends BaseCommandContext> {
     agent: ExecutionAgent<TSpec, TContext>;
@@ -93,6 +99,16 @@ export interface ExecutionAgentConfig<TSpec extends CommandSpec, TContext extend
 
     /** Optional handler for asking the user questions (only available in frontend-connected sessions) */
     askUserHandler?: AskUserHandler;
+
+    /**
+     * Optional deterministic post-execution observer for primary draft count & uniqueness.
+     * When provided, ExecutionAgent automatically runs it before finalizing the verdict and
+     * enforces its result regardless of what the model claimed in `execution-finished`.
+     */
+    verifySubmission?: (args: {
+        context: TContext;
+        instruction: string;
+    }) => Promise<PrimarySubmissionVerificationInput | null | undefined>;
 }
 
 export interface ExecutionState<TSpec extends CommandSpec = CommandSpec> {
@@ -525,8 +541,53 @@ export class ExecutionAgent<TSpec extends CommandSpec, TContext extends BaseComm
             }
         }
 
-        const sanitized = sanitizeUnverifiedReasoning(rawReasoning, { success });
-        const reasoning = sanitized.reasoning || rawReasoning;
+        let submissionVerification: PrimarySubmissionVerificationResult | undefined;
+        if (this.params.verifySubmission != null) {
+            try {
+                const observed = await this.params.verifySubmission({
+                    context: this.params.drivers,
+                    instruction: this.currentInstruction ?? "",
+                });
+                if (observed != null) {
+                    submissionVerification = verifyPrimarySubmission(observed);
+                }
+            } catch (error) {
+                const readError = error instanceof Error ? error.message : String(error);
+                submissionVerification = verifyPrimarySubmission({
+                    readable: false,
+                    readError,
+                });
+            }
+        }
+
+        const uniquenessGate = enforceSubmissionUniquenessGate(
+            {
+                instruction: this.currentInstruction ?? undefined,
+                success,
+                reasoning: rawReasoning,
+                memory: this.memory.getAll(),
+                submissionVerification,
+                generatedSteps,
+            },
+            { instruction: this.currentInstruction ?? undefined },
+        );
+
+        if (!uniquenessGate.passed) {
+            success = false;
+        }
+
+        const effectiveRawReasoning =
+            !uniquenessGate.passed && uniquenessGate.reason
+                ? rawReasoning && rawReasoning !== "Execution stopped unexpectedly"
+                    ? `${uniquenessGate.reason}（原判定说明：${rawReasoning}）`
+                    : uniquenessGate.reason
+                : rawReasoning;
+
+        const sanitized = sanitizeUnverifiedReasoning(effectiveRawReasoning, {
+            success,
+            readable: submissionVerification != null ? submissionVerification.status !== "unverified" : undefined,
+        });
+        const reasoning = sanitized.reasoning || effectiveRawReasoning;
 
         const finishReason =
             this.outputData != null
@@ -538,8 +599,10 @@ export class ExecutionAgent<TSpec extends CommandSpec, TContext extends BaseComm
                   : ("error" as const);
 
         return {
+            ...(this.currentInstruction != null ? { instruction: this.currentInstruction } : {}),
             generatedSteps,
             failedAttempts,
+            ...(submissionVerification != null ? { submissionVerification } : {}),
             memory: this.memory.getAll(),
             finishReason,
             success,

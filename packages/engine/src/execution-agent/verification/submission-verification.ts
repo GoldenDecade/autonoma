@@ -208,3 +208,220 @@ export function verifyPrimarySubmission(
         exitCode: passed ? 0 : 1,
     };
 }
+
+export interface SubmissionUniquenessGateResult {
+    triggered: boolean;
+    passed: boolean;
+    verdict: SubmissionVerificationStatus;
+    duplicateStatus: DuplicateVerificationStatus | "not_applicable";
+    reason?: string;
+    submissionVerification?: PrimarySubmissionVerificationResult;
+}
+
+export interface SubmissionGateCandidateResult {
+    instruction?: string;
+    success: boolean;
+    reasoning?: string;
+    memory?: Record<string, string>;
+    submissionVerification?: PrimarySubmissionVerificationResult;
+    generatedSteps: Array<{
+        executionOutput: {
+            stepData: {
+                interaction: unknown;
+                params?: unknown;
+            };
+            result?: unknown;
+        };
+    }>;
+    conversation?: unknown[];
+}
+
+const SUBMISSION_INTENT_PATTERNS: RegExp[] = [
+    /送审/,
+    /待审/,
+    /审稿/,
+    /起稿/,
+    /出稿/,
+    /主稿/,
+    /提交.*稿/,
+    /稿件.*提交/,
+    /\bsubmit(?:ted|ting|sion)?\b/i,
+    /\breview\s+queue\b/i,
+    /\bpending\s+(?:draft|review|submission)\b/i,
+    /\bprimary\s+draft\b/i,
+];
+
+const EXPLICIT_UNIQUENESS_ASSERTION_PATTERNS: RegExp[] = [
+    /(?:仅|只|恰好|正好|唯独)\s*(?:有|存在|显示|保留|生成|创建)?\s*(?:1|一)\s*(?:份|条|个|篇)/,
+    /主稿(?:数量)?(?:为|等于|是|=|===)\s*1\b/,
+    /待审(?:主稿|稿件)?(?:数量)?(?:为|等于|是|=|===)\s*1\b/,
+    /唯一(?:一份|主稿|待审|提交)/,
+    /(?:无|没有|不存在|未出现|杜绝|不产生)\s*重复(?:送审|提交|起稿|主稿|稿件|待审)/,
+    /\b(?:exactly|only)\s+(?:1|one)\s+(?:primary\s+)?(?:draft|submission|item|record|entry)\b/i,
+    /\bsingle\s+(?:primary\s+)?(?:draft|submission)\b/i,
+    /\bno\s+duplicate(?:\s+(?:primary\s+)?(?:draft|drafts|submission|submissions|item|items|record|records))?\b/i,
+    /\b(?:count|total)\s*(?:is|equals|=|===)\s*1\b/i,
+    /\bunique\s+(?:primary\s+)?(?:draft|submission)\b/i,
+];
+
+const POSITIVE_DUPLICATE_EVIDENCE_PATTERNS: RegExp[] = [
+    /(?:出现|存在|显示|看到|有|生成|创建|产生|共计?|实际)\s*(?:[2-9]|\d{2,}|两|二|三)\s*(?:份|条|个|篇)\s*(?:相同|重复|同名)?\s*(?:待审|主稿|稿件|提交|记录)/,
+    /(?:两份|2\s*份|二份)\s*(?:待审|主稿|稿件|提交)/,
+    /(?:重复送审|重复提交|双稿|重复待审稿)/,
+    /\b(?:[2-9]|\d{2,}|two|three)\s+(?:pending\s+)?(?:primary\s+)?(?:drafts|submissions|review\s+items)\b/i,
+    /\bduplicate\s+(?:primary\s+)?(?:drafts?|submissions?)\s+(?:detected|found|created|visible)\b/i,
+];
+
+const NEGATED_DUPLICATE_CONTEXT_PATTERNS: RegExp[] = [
+    /(?:无|没有|未|并未|不存在|杜绝|不产生|防止|防)\s*(?:重复送审|重复提交|双稿|重复待审稿)/,
+    /\bno\s+duplicate/i,
+    /\bnot\s+duplicate/i,
+    /\bwithout\s+duplicate/i,
+];
+
+function extractAssertTexts(result: SubmissionGateCandidateResult): {
+    assertions: string[];
+    reasons: string[];
+    allPassingTexts: string[];
+} {
+    const assertions: string[] = [];
+    const reasons: string[] = [];
+    const allPassingTexts: string[] = [];
+
+    for (const step of result.generatedSteps) {
+        if (String(step.executionOutput.stepData.interaction) !== "assert") continue;
+        const params = step.executionOutput.stepData.params as { instruction?: string } | undefined;
+        const res = step.executionOutput.result as
+            | {
+                  outcome?: string;
+                  results?: Array<{ assertion?: string; metCondition?: boolean; reason?: string }>;
+              }
+            | undefined;
+
+        if (Array.isArray(res?.results) && res.results.length > 0) {
+            for (const item of res.results) {
+                if (item.assertion) assertions.push(item.assertion);
+                if (item.reason) reasons.push(item.reason);
+                if (item.metCondition === true) {
+                    if (item.assertion) allPassingTexts.push(item.assertion);
+                    if (item.reason) allPassingTexts.push(item.reason);
+                }
+            }
+        } else if (params?.instruction) {
+            assertions.push(params.instruction);
+            allPassingTexts.push(params.instruction);
+        }
+    }
+
+    return { assertions, reasons, allPassingTexts };
+}
+
+function hasPositiveDuplicateEvidence(texts: string[]): boolean {
+    for (const text of texts) {
+        if (!text) continue;
+        for (const pattern of POSITIVE_DUPLICATE_EVIDENCE_PATTERNS) {
+            const match = pattern.exec(text);
+            if (!match) continue;
+            const windowStart = Math.max(0, match.index - 8);
+            const windowEnd = Math.min(text.length, match.index + match[0].length + 12);
+            const snippet = text.slice(windowStart, windowEnd);
+            if (NEGATED_DUPLICATE_CONTEXT_PATTERNS.some((neg) => neg.test(snippet))) {
+                continue;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+function isSubmissionFlow(result: SubmissionGateCandidateResult, extraInstruction?: string): boolean {
+    const texts: string[] = [];
+    if (extraInstruction) texts.push(extraInstruction);
+    if (result.instruction) texts.push(result.instruction);
+    if (result.reasoning) texts.push(result.reasoning);
+    for (const step of result.generatedSteps) {
+        const params = step.executionOutput.stepData.params;
+        if (params != null) texts.push(JSON.stringify(params));
+    }
+    return texts.some((t) => SUBMISSION_INTENT_PATTERNS.some((p) => p.test(t)));
+}
+
+/**
+ * Mandatory execution/outcome gate that enforces primary draft count & uniqueness verification
+ * on submission flows — both during live ExecutionAgent runs and when replaying historical results.
+ */
+export function enforceSubmissionUniquenessGate(
+    result: SubmissionGateCandidateResult,
+    options: { instruction?: string } = {},
+): SubmissionUniquenessGateResult {
+    // 1. Deterministic structured verification always takes precedence when present.
+    if (result.submissionVerification != null) {
+        const sv = result.submissionVerification;
+        if (sv.passed) {
+            return {
+                triggered: true,
+                passed: true,
+                verdict: "passed",
+                duplicateStatus: sv.duplicateStatus,
+                submissionVerification: sv,
+            };
+        }
+        return {
+            triggered: true,
+            passed: false,
+            verdict: sv.status === "unverified" ? "unverified" : "failed",
+            duplicateStatus: sv.duplicateStatus,
+            reason: sv.summary,
+            submissionVerification: sv,
+        };
+    }
+
+    // 2. For non-submission flows without structured verification, do not interfere.
+    if (!isSubmissionFlow(result, options.instruction)) {
+        return {
+            triggered: false,
+            passed: true,
+            verdict: "passed",
+            duplicateStatus: "not_applicable",
+        };
+    }
+
+    // 3. Submission flow without structured verification: scan evidence and require explicit uniqueness assertion.
+    const { assertions, reasons, allPassingTexts } = extractAssertTexts(result);
+    const observationTexts: string[] = [
+        ...reasons,
+        ...(result.reasoning ? [result.reasoning] : []),
+        ...Object.values(result.memory ?? {}),
+    ];
+
+    if (hasPositiveDuplicateEvidence(observationTexts)) {
+        return {
+            triggered: true,
+            passed: false,
+            verdict: "failed",
+            duplicateStatus: "duplicate_detected",
+            reason: "检测到重复送审证据（存在多份待审主稿），主稿数量唯一性门禁强制判失败",
+        };
+    }
+
+    const hasExplicitUniquenessAssertion =
+        assertions.some((a) => EXPLICIT_UNIQUENESS_ASSERTION_PATTERNS.some((p) => p.test(a))) ||
+        allPassingTexts.some((t) => EXPLICIT_UNIQUENESS_ASSERTION_PATTERNS.some((p) => p.test(t)));
+
+    if (!hasExplicitUniquenessAssertion) {
+        return {
+            triggered: true,
+            passed: false,
+            verdict: "failed",
+            duplicateStatus: "unverified",
+            reason: "送审类用例缺少强制主稿数量与唯一性核对证据（未提供结构化主稿计数且无显式唯一性断言），拒绝放行以防漏报重复送审",
+        };
+    }
+
+    return {
+        triggered: true,
+        passed: true,
+        verdict: "passed",
+        duplicateStatus: "confirmed_unique",
+    };
+}

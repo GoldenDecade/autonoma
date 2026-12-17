@@ -20,6 +20,7 @@ import {
     ExecutionAgentFactory,
     HoverTool,
     NavigateTool,
+    type PrimarySubmissionVerificationInput,
     ReadTool,
     RefreshTool,
     SaveClipboardTool,
@@ -67,8 +68,20 @@ function createTools(models: WebEngineModelRegistry): CommandTool<WebCommandSpec
     ] as unknown as CommandTool<WebCommandSpec, WebContext>[];
 }
 
+export interface CreateWebAgentFactoryOptions {
+    /**
+     * Optional deterministic post-execution primary draft observer.
+     * Enforced automatically inside ExecutionAgent before finalizing pass/fail.
+     */
+    verifySubmission?: (args: {
+        context: WebContext;
+        instruction: string;
+    }) => Promise<PrimarySubmissionVerificationInput | null | undefined>;
+}
+
 export function createWebAgentFactory(
     models: WebEngineModelRegistry,
+    options?: CreateWebAgentFactoryOptions,
 ): ExecutionAgentFactory<WebCommandSpec, WebContext> {
     return new ExecutionAgentFactory({
         model: models.getModel({ model: "smart-visual", tag: "agent-loop" }),
@@ -77,5 +90,6 @@ export function createWebAgentFactory(
         platformMetadata: async ({ context }) => ({
             url: await context.navigation.getCurrentUrl(),
         }),
+        verifySubmission: options?.verifySubmission,
     });
 }

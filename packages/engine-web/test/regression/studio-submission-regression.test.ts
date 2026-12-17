@@ -4,6 +4,10 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+    type BaseCommandContext,
+    type CommandSpec,
+    ExecutionAgent,
+    type ExecutionResult,
     type ObservedDraftRecord,
     evaluateLocalExecutionOutcome,
     hasUnverifiedNoDuplicateClaim,
@@ -11,6 +15,8 @@ import {
     sanitizeUnverifiedReasoning,
     verifyPrimarySubmission,
 } from "@autonoma/engine";
+import { Screenshot } from "@autonoma/image";
+import { MockLanguageModelV4 } from "ai/test";
 import { type Browser, chromium } from "playwright";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -538,6 +544,104 @@ describe("Autonoma lightweight core regression: Studio submission & gate checks"
             expect(verification.passed).toBe(true);
             expect(verification.hiddenAssetLeakIds).toEqual([]);
             expect(verification.exitCode).toBe(0);
+        } finally {
+            await page.close();
+        }
+    });
+
+    it("Mandatory main-flow gate: ExecutionAgent forces failure (exitCode 1) on live 2-draft DOM even when model claims success=true", async () => {
+        mode.enforceIdempotency = false;
+        const page = await browser.newPage();
+        try {
+            let droppedFirstResponse = false;
+            await page.route("**/api/submit", async (route) => {
+                if (!droppedFirstResponse) {
+                    droppedFirstResponse = true;
+                    await route.fetch();
+                    await route.abort("timedout");
+                    return;
+                }
+                await route.continue();
+            });
+
+            await page.goto(baseUrl);
+            await page.check("#asset-img-a-1");
+            await page.click("#submit-btn");
+            await page.waitForSelector("#retry-btn", { state: "visible" });
+            await page.click("#retry-btn");
+            await page.waitForFunction(() => document.getElementById("status-banner")?.textContent === "QUEUE_OK_2");
+
+            const PNG_BASE64 =
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+            const model = new MockLanguageModelV4({
+                doGenerate: async () => ({
+                    content: [
+                        {
+                            type: "tool-call" as const,
+                            toolCallId: "finish-1",
+                            toolName: "execution-finished",
+                            input: JSON.stringify({
+                                success: true,
+                                reasoning: "页面显示送审成功且待审列表中可见目标稿件",
+                            }),
+                        },
+                    ],
+                    finishReason: { unified: "tool-calls", raw: "tool-calls" },
+                    usage: {
+                        inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                        outputTokens: { total: 1, text: 1, reasoning: 0 },
+                    },
+                    warnings: [],
+                }),
+            });
+
+            const drivers: BaseCommandContext = {
+                screen: {
+                    getResolution: async () => ({ width: 1, height: 1 }),
+                    screenshot: async () => Screenshot.fromBase64(PNG_BASE64),
+                },
+                application: {
+                    waitUntilStable: async () => undefined,
+                },
+            };
+
+            const agent = new ExecutionAgent<CommandSpec, BaseCommandContext>({
+                model,
+                systemPrompt: "system",
+                maxSteps: 3,
+                commandTools: [],
+                minTimeBetweenSteps: 0,
+                maxTimeBetweenSteps: 0,
+                drivers,
+                onFinish: async () => undefined,
+                beforeCommand: async () => undefined,
+                onAttempt: async () => undefined,
+                beforeMetadata: async () => ({}),
+                afterMetadata: async () => ({}),
+                verifySubmission: async () => {
+                    const queue = await page.evaluate(
+                        () =>
+                            (
+                                window as unknown as {
+                                    __lastQueueRead: { readable: boolean; readError?: string; drafts: ObservedDraftRecord[] };
+                                }
+                            ).__lastQueueRead,
+                    );
+                    return {
+                        readable: queue.readable,
+                        readError: queue.readError,
+                        expectedPrimaryCount: 1,
+                        drafts: queue.drafts,
+                    };
+                },
+            });
+
+            const result: ExecutionResult<CommandSpec> = await agent.generate("将这篇稿件送审一次并确认结果");
+            expect(result.success).toBe(false);
+            expect(result.finishReason).toBe("error");
+            expect(result.submissionVerification?.duplicateStatus).toBe("duplicate_detected");
+            expect(result.submissionVerification?.observedPrimaryCount).toBe(2);
+            expect(resolveLocalExecutionExitCode(result)).toBe(1);
         } finally {
             await page.close();
         }
