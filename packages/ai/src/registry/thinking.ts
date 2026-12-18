@@ -21,9 +21,7 @@ export function parseThinkingDepth(raw: string | undefined, fallback: ThinkingDe
     const normalized = raw.trim().toLowerCase();
     if (normalized === "none" || normalized === "off") return "off";
     if (normalized === "low" || normalized === "medium" || normalized === "high") return normalized;
-    throw new Error(
-        `Invalid thinking depth "${raw}". Expected one of: off, none, low, medium, high.`,
-    );
+    throw new Error(`Invalid thinking depth "${raw}". Expected one of: off, none, low, medium, high.`);
 }
 
 /**
@@ -41,8 +39,9 @@ const NO_REASONING_PARAM_RE = /(?:^|\/)(?:lyria|medgemma|v0-|gemini-nano-banana)
 
 /**
  * Gemini models on OpenAI-compatible gateways (like CLIProxyAPI) accept `reasoning_effort: "none"`
- * to explicitly suppress thinking tokens. Other OpenAI-compatible backends (e.g. DeepSeek)
- * are safer omitting `reasoning_effort` when thinking is turned off.
+ * to request minimal thinking (suppressing `reasoning_content`; actual reasoning-token floor
+ * depends on the gateway and upstream model). Other OpenAI-compatible backends (e.g. DeepSeek)
+ * are safer omitting `reasoning_effort` when `off` / `none` is configured.
  */
 const SUPPORTS_NONE_EFFORT_RE = /(?:^|\/)(?:gemini-|gpt-5)/i;
 

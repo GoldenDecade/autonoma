@@ -35,8 +35,8 @@ export interface UnifiedGatewayEnvSource {
  * Default per-slot model and thinking depth recommendations verified against
  * OpenAI-compatible gateways (e.g. CLIProxyAPI at `https://cli.85718571.xyz/v1`):
  * - `smart-visual`: primary visual planning & verdict (medium thinking for accuracy)
- * - `fast-visual`: frequent visual checks (thinking off for low latency)
- * - `pointer`: per-step element grounding (thinking off for low latency)
+ * - `fast-visual`: frequent visual checks (`off` requests minimum thinking via `reasoning_effort: "none"`; actual floor depends on gateway/model)
+ * - `pointer`: per-step element grounding (`off` requests minimum thinking via `reasoning_effort: "none"`; actual floor depends on gateway/model)
  * - `fast-text`: lightweight text extraction & assertion splitting (low thinking)
  */
 export const UNIFIED_SLOT_DEFAULTS: Record<ModelSlotName, UnifiedSlotConfig> = {
@@ -91,10 +91,7 @@ export function resolveUnifiedSlotConfigs(
         },
         "fast-text": {
             model: source.LLM_FAST_TEXT_MODEL?.trim() || UNIFIED_SLOT_DEFAULTS["fast-text"].model,
-            thinking: parseThinkingDepth(
-                source.LLM_FAST_TEXT_THINKING,
-                UNIFIED_SLOT_DEFAULTS["fast-text"].thinking,
-            ),
+            thinking: parseThinkingDepth(source.LLM_FAST_TEXT_THINKING, UNIFIED_SLOT_DEFAULTS["fast-text"].thinking),
         },
     };
 }
@@ -104,9 +101,7 @@ export function resolveUnifiedGatewayConfig(source: UnifiedGatewayEnvSource = en
     const apiKey = source.LLM_API_KEY?.trim();
 
     if (!baseURL || !apiKey) {
-        throw new Error(
-            "Unified LLM gateway is not configured: both LLM_BASE_URL and LLM_API_KEY are required.",
-        );
+        throw new Error("Unified LLM gateway is not configured: both LLM_BASE_URL and LLM_API_KEY are required.");
     }
 
     return {

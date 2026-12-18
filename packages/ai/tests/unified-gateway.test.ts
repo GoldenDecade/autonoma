@@ -47,6 +47,44 @@ describe("validateAiProviderEnv", () => {
         ).toThrow(/LLM_BASE_URL and LLM_API_KEY/);
     });
 
+    it("rejects whitespace-only unified gateway or legacy credentials consistently", () => {
+        expect(() =>
+            validateAiProviderEnv({
+                LLM_BASE_URL: "https://cli.85718571.xyz/v1",
+                LLM_API_KEY: "   ",
+            }),
+        ).toThrow(/LLM_BASE_URL and LLM_API_KEY/);
+
+        expect(() =>
+            validateAiProviderEnv({
+                LLM_BASE_URL: "   ",
+                LLM_API_KEY: "test-key",
+            }),
+        ).toThrow(/LLM_BASE_URL and LLM_API_KEY/);
+
+        expect(() =>
+            validateAiProviderEnv({
+                LLM_BASE_URL: "   ",
+                LLM_API_KEY: "   ",
+            }),
+        ).toThrow(/GEMINI_API_KEY, GROQ_KEY, OPENROUTER_API_KEY/);
+
+        expect(() =>
+            validateAiProviderEnv({
+                GEMINI_API_KEY: "   ",
+                GROQ_KEY: "q",
+                OPENROUTER_API_KEY: "o",
+            }),
+        ).toThrow(/GEMINI_API_KEY/);
+
+        expect(
+            isUnifiedGatewayConfigured({
+                LLM_BASE_URL: "https://cli.85718571.xyz/v1",
+                LLM_API_KEY: "   ",
+            }),
+        ).toBe(false);
+    });
+
     it("rejects when neither unified gateway nor all legacy keys are set", () => {
         expect(() => validateAiProviderEnv({ GEMINI_API_KEY: "g" })).toThrow(/GROQ_KEY, OPENROUTER_API_KEY/);
     });
@@ -87,7 +125,10 @@ describe("thinking depth & adaptive OpenAI reasoning_effort resolution", () => {
         const deepseekOff = buildSettings({ model: "fast-text", tag: "split", reasoning: "none" }, "deepseek");
         expect(deepseekOff.providerOptions?.openai).toBeUndefined();
 
-        const fixedAlias = buildSettings({ model: "smart-visual", tag: "plan", reasoning: "high" }, "gemini-4-neon-high");
+        const fixedAlias = buildSettings(
+            { model: "smart-visual", tag: "plan", reasoning: "high" },
+            "gemini-4-neon-high",
+        );
         expect(fixedAlias.providerOptions?.openai).toBeUndefined();
     });
 });
