@@ -6,7 +6,25 @@
 export { ModelRegistry, type LanguageModel, type VideoModel, NotAVideoModelError } from "./registry/model-registry";
 export type { ModelOptions, ModelReasoningEffort } from "./registry/options";
 export { MODEL_ENTRIES, OPENROUTER_MODEL_ENTRIES } from "./registry/model-entries";
-export { openRouterProvider } from "./registry/providers";
+export { openRouterProvider, createUnifiedOpenAIProvider } from "./registry/providers";
+export {
+    type ThinkingDepth,
+    THINKING_DEPTH_VALUES,
+    parseThinkingDepth,
+    thinkingDepthToReasoningEffort,
+    resolveOpenAIReasoningEffort,
+} from "./registry/thinking";
+export {
+    type ModelSlotName,
+    type UnifiedSlotConfig,
+    type UnifiedGatewayConfig,
+    type UnifiedGatewayEnvSource,
+    UNIFIED_SLOT_DEFAULTS,
+    isUnifiedGatewayConfigured,
+    resolveUnifiedSlotConfigs,
+    resolveUnifiedGatewayConfig,
+    createUnifiedSlotEntries,
+} from "./registry/unified-gateway";
 export { simpleCostFunction, inputCacheCostFunction, type CostFunction } from "./registry/costs";
 export type { ModelUsage } from "./registry/usage";
 export { CostCollector, type CostRecord } from "./registry/cost-collector";

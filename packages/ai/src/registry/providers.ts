@@ -1,5 +1,6 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGroq } from "@ai-sdk/groq";
+import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { env } from "../env";
 import type { LanguageModel } from "./model-registry";
@@ -40,8 +41,33 @@ export class LLMProvider<TProvider extends LanguageModelProvider> {
     }
 }
 
-export const groqProvider = new LLMProvider(() => createGroq({ apiKey: env.GROQ_KEY }));
+export const groqProvider = new LLMProvider(() => createGroq({ apiKey: env.GROQ_KEY ?? "" }));
 
-export const googleProvider = new LLMProvider(() => createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY }));
+export const googleProvider = new LLMProvider(() => createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY ?? "" }));
 
-export const openRouterProvider = new LLMProvider(() => createOpenRouter({ apiKey: env.OPENROUTER_API_KEY }));
+export const openRouterProvider = new LLMProvider(() => createOpenRouter({ apiKey: env.OPENROUTER_API_KEY ?? "" }));
+
+/**
+ * Create a unified OpenAI-compatible Chat Completions provider (e.g. CLIProxyAPI).
+ * Uses `.chat(modelId)` so requests always target `/chat/completions` and includes an
+ * explicit User-Agent header to avoid WAF/Cloudflare 1010 rejections.
+ */
+export function createUnifiedOpenAIProvider(baseURL: string, apiKey: string): LLMProvider<{
+    languageModel(modelId: string): LanguageModel;
+}> {
+    return new LLMProvider(() => {
+        const openai = createOpenAI({
+            baseURL,
+            apiKey,
+            headers: {
+                "User-Agent": "autonoma-ai/1.0",
+            },
+        });
+
+        return {
+            languageModel(modelId: string): LanguageModel {
+                return openai.chat(modelId);
+            },
+        };
+    });
+}

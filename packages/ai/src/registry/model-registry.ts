@@ -5,7 +5,7 @@ import type { CostCollector } from "./cost-collector";
 import type { CostFunction } from "./costs";
 import type { ModelEntry } from "./model-entries";
 import { type MonitoringCallbacks, createLoggingMiddleware, mergeMonitoringCallbacks } from "./monitoring";
-import { type ModelOptions, type ModelSettings, buildSettings } from "./options";
+import { type ModelOptions, type ModelReasoningEffort, type ModelSettings, buildSettings } from "./options";
 
 export type { LanguageModel };
 
@@ -42,6 +42,7 @@ export class ModelRegistry<TModel extends string> {
     private readonly models: Record<TModel, LanguageModel>;
     private readonly pricing: Record<string, CostFunction>;
     private readonly uploaders: Record<string, VideoUploader>;
+    private readonly slotDefaultReasoning: Partial<Record<TModel, ModelReasoningEffort>>;
     private readonly defaultSettings?: Omit<ModelSettings, "providerOptions">;
     private readonly monitoring?: MonitoringCallbacks;
 
@@ -64,6 +65,12 @@ export class ModelRegistry<TModel extends string> {
             entries.flatMap(([key, entry]) => (entry.createUploader != null ? [[key, entry.createUploader()]] : [])),
         );
 
+        this.slotDefaultReasoning = Object.fromEntries(
+            entries.flatMap(([key, entry]) =>
+                entry.defaultReasoning != null ? [[key, entry.defaultReasoning]] : [],
+            ),
+        ) as Partial<Record<TModel, ModelReasoningEffort>>;
+
         this.defaultSettings = defaultSettings;
         this.monitoring = monitoring;
     }
@@ -77,12 +84,16 @@ export class ModelRegistry<TModel extends string> {
      * per-run collector without rebuilding the registry.
      */
     public getModel(options: ModelOptions<TModel>, costCollector?: CostCollector): LanguageModel {
-        const settings = buildSettings({ ...this.defaultSettings, ...options });
         const model = this.models[options.model];
+        const effectiveOptions: ModelOptions<TModel> = {
+            ...options,
+            reasoning: options.reasoning ?? this.slotDefaultReasoning[options.model],
+        };
+        const settings = buildSettings({ ...this.defaultSettings, ...effectiveOptions }, model.modelId);
         // biome-ignore lint/style/noNonNullAssertion: This is guaranteed by construction
         const pricing = this.pricing[model.modelId]!;
 
-        const monitoringMiddleware = this.buildMonitoringMiddleware(options, pricing, costCollector);
+        const monitoringMiddleware = this.buildMonitoringMiddleware(effectiveOptions, pricing, costCollector);
 
         return wrapLanguageModel({
             model,

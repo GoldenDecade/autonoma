@@ -4,11 +4,17 @@ import { InlineMp4VideoUploader } from "../object/video/inline-mp4-video-uploade
 import { VideoProcessor, type VideoUploader } from "../object/video/video-processor";
 import { type CostFunction, inputCacheCostFunction, simpleCostFunction } from "./costs";
 import type { LanguageModel } from "./model-registry";
+import type { ModelReasoningEffort } from "./options";
 import { googleProvider, groqProvider, openRouterProvider } from "./providers";
 
 export interface ModelEntry {
     createModel: () => LanguageModel;
     pricing: CostFunction;
+    /**
+     * Optional slot-level default reasoning depth applied when the caller does not specify
+     * an explicit `reasoning` option in {@link ModelRegistry.getModel}.
+     */
+    defaultReasoning?: ModelReasoningEffort;
     /**
      * Factory for the {@link VideoUploader} this model needs to accept video input. Present only on
      * video-capable entries: the model and the uploader its provider requires are declared together
@@ -55,7 +61,7 @@ export const MODEL_ENTRIES: Record<
             cachedInputCostPerM: 0.05,
             outputCostPerM: 3,
         }),
-        createUploader: () => new VideoProcessor(new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })),
+        createUploader: () => new VideoProcessor(new GoogleGenAI({ apiKey: env.GEMINI_API_KEY ?? "" })),
     },
     GEMINI_3_5_FLASH_LITE: {
         createModel: () => googleProvider.getModel("gemini-3.5-flash-lite"),
@@ -64,7 +70,7 @@ export const MODEL_ENTRIES: Record<
             cachedInputCostPerM: 0.03,
             outputCostPerM: 2.5,
         }),
-        createUploader: () => new VideoProcessor(new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })),
+        createUploader: () => new VideoProcessor(new GoogleGenAI({ apiKey: env.GEMINI_API_KEY ?? "" })),
     },
     QWEN3_VL_32B: {
         createModel: () =>

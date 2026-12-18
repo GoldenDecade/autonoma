@@ -1,4 +1,10 @@
-import { type CostCollector, MODEL_ENTRIES, ModelRegistry } from "@autonoma/ai";
+import {
+    type CostCollector,
+    MODEL_ENTRIES,
+    ModelRegistry,
+    createUnifiedSlotEntries,
+    isUnifiedGatewayConfigured,
+} from "@autonoma/ai";
 
 // Slots shared by every platform's registry. Kept as one source so web and mobile can't
 // silently drift on the non-`smart-visual` models; each platform spreads this and overrides only
@@ -11,6 +17,18 @@ const SHARED_MODEL_SLOTS = {
 export type EngineModelRegistry = ModelRegistry<"fast-visual" | "smart-visual" | "fast-text">;
 
 export function createEngineModelRegistry(costCollector?: CostCollector): EngineModelRegistry {
+    if (isUnifiedGatewayConfigured()) {
+        const unified = createUnifiedSlotEntries();
+        return new ModelRegistry({
+            models: {
+                "fast-visual": unified["fast-visual"],
+                "smart-visual": unified["smart-visual"],
+                "fast-text": unified["fast-text"],
+            },
+            monitoring: costCollector?.createMonitoringCallbacks(),
+        });
+    }
+
     return new ModelRegistry({
         models: {
             ...SHARED_MODEL_SLOTS,
@@ -25,10 +43,20 @@ export function createEngineModelRegistry(costCollector?: CostCollector): Engine
  * (agent-loop / assert / text-extraction) so the two can use different models: Gemini-3.5-flash-lite
  * drives the loop, Qwen3-VL-32B does the grounding. Web-only - mobile stays on
  * {@link createEngineModelRegistry}.
+ *
+ * When `LLM_BASE_URL` and `LLM_API_KEY` are configured, all 4 slots route through the unified
+ * OpenAI-compatible gateway with independent per-slot model and thinking depth configuration.
  */
 export type WebEngineModelRegistry = ModelRegistry<"fast-visual" | "smart-visual" | "fast-text" | "pointer">;
 
 export function createWebEngineModelRegistry(costCollector?: CostCollector): WebEngineModelRegistry {
+    if (isUnifiedGatewayConfigured()) {
+        return new ModelRegistry({
+            models: createUnifiedSlotEntries(),
+            monitoring: costCollector?.createMonitoringCallbacks(),
+        });
+    }
+
     return new ModelRegistry({
         models: {
             ...SHARED_MODEL_SLOTS,
