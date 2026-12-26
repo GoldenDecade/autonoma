@@ -11,6 +11,10 @@ export const env = createEnv({
         LLM_BASE_URL: z.string().trim().url().optional(),
         LLM_API_KEY: nonEmptyTrimmedString,
 
+        // Optional HTTP/HTTPS proxy URL scoped strictly to unified LLM gateway calls
+        LLM_PROXY_URL: z.string().trim().url().optional(),
+        HOME_EGRESS_HTTP_PROXY: z.string().trim().url().optional(),
+
         // Independent per-slot model and thinking depth configuration (used when unified gateway is enabled)
         LLM_SMART_VISUAL_MODEL: nonEmptyTrimmedString,
         LLM_SMART_VISUAL_THINKING: thinkingDepthSchema,

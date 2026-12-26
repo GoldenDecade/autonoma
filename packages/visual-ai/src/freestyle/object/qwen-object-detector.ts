@@ -1,18 +1,87 @@
-import { AI_REQUEST_TIMEOUT_MS, ObjectGenerationFailedError, buildMessages, type LanguageModel } from "@autonoma/ai";
+import {
+    AI_REQUEST_TIMEOUT_MS,
+    ObjectGenerationFailedError,
+    buildMessages,
+    buildRetry,
+    getDefaultLogger,
+    type LanguageModel,
+} from "@autonoma/ai";
 import { external } from "@autonoma/errors";
 import { type ScreenResolution, Screenshot } from "@autonoma/image";
-import { Output, generateText } from "ai";
+import { APICallError, NoObjectGeneratedError, Output, generateText } from "ai";
 import z from "zod";
 import { type DetectedObject, ObjectDetector } from "./object-detector";
 
 const NORMALIZED_MAX = 1000;
+const MAX_ATTEMPTS = 3;
+const RETRY_INITIAL_DELAY_MS = 500;
+const RETRY_BACKOFF_FACTOR = 2;
+const RETRY_MAX_DELAY_MS = 2_000;
+
+const SCHEMA_PARSE_ERROR_NAMES: ReadonlySet<string> = new Set([
+    "AI_NoObjectGeneratedError",
+    "AI_NoOutputGeneratedError",
+    "AI_NoContentGeneratedError",
+    "AI_JSONParseError",
+    "AI_TypeValidationError",
+    "ZodError",
+]);
+
+const TRANSIENT_NETWORK_PATTERNS: RegExp[] = [
+    /\bECONNRESET\b/i,
+    /\bETIMEDOUT\b/i,
+    /\bECONNREFUSED\b/i,
+    /\bEAI_AGAIN\b/i,
+    /\bENOTFOUND\b/i,
+    /socket hang up/i,
+    /fetch failed/i,
+    /network/i,
+    /terminated/i,
+];
+
+function isSchemaParseError(error: unknown): boolean {
+    if (NoObjectGeneratedError.isInstance(error) || error instanceof z.ZodError) {
+        return true;
+    }
+    return error instanceof Error && SCHEMA_PARSE_ERROR_NAMES.has(error.name);
+}
+
+function getCauseCode(error: Error): string | undefined {
+    const cause: unknown = error.cause;
+    if (cause == null || typeof cause !== "object" || !("code" in cause)) {
+        return undefined;
+    }
+    return typeof cause.code === "string" ? cause.code : undefined;
+}
+
+function isTransientNetworkError(error: unknown): boolean {
+    if (!(error instanceof Error)) return false;
+    const causeCode = getCauseCode(error);
+    const haystack = causeCode != null ? `${error.message} ${causeCode}` : error.message;
+    return TRANSIENT_NETWORK_PATTERNS.some((pattern) => pattern.test(haystack));
+}
+
+function isTransientQwenError(error: unknown): boolean {
+    if (APICallError.isInstance(error)) {
+        return (
+            error.isRetryable === true ||
+            error.statusCode === 429 ||
+            (error.statusCode != null && error.statusCode >= 500)
+        );
+    }
+
+    if (isSchemaParseError(error)) {
+        return true;
+    }
+
+    return isTransientNetworkError(error);
+}
 
 const qwenBoundingBoxSchema = z.object({
     bbox_2d: z
         .array(z.number())
         .length(4)
         .describe("the bounding box of the element as [x1, y1, x2, y2], normalized 0-1000"),
-    label: z.string().optional().describe("the label of the element"),
 });
 
 type QwenBoundingBox = z.infer<typeof qwenBoundingBoxSchema>;
@@ -53,18 +122,48 @@ export class QwenObjectDetector extends ObjectDetector {
     }
 
     private async makeRequest(buffer: Buffer, prompt: string): Promise<QwenBoundingBox> {
+        const logger = getDefaultLogger().child({ name: this.constructor.name });
+        let attempt = 0;
+
+        const retry = buildRetry({
+            maxRetries: MAX_ATTEMPTS - 1,
+            initialDelayInMs: RETRY_INITIAL_DELAY_MS,
+            backoffFactor: RETRY_BACKOFF_FACTOR,
+            maxDelayInMs: RETRY_MAX_DELAY_MS,
+            shouldRetry: (error) => {
+                const willRetry = isTransientQwenError(error);
+                const statusCode = APICallError.isInstance(error) ? error.statusCode : undefined;
+                const errorName = error instanceof Error ? error.name : typeof error;
+                const message = error instanceof Error ? error.message : String(error);
+                logger.warn("Qwen object detection attempt failed", {
+                    extra: {
+                        attempt,
+                        maxAttempts: MAX_ATTEMPTS,
+                        willRetry,
+                        statusCode,
+                        errorName,
+                        error: message,
+                    },
+                });
+                return willRetry;
+            },
+        });
+
         const result = await external(
             () =>
-                generateText({
-                    model: this.model,
-                    system: QWEN_OBJECT_DETECTOR_SYSTEM_PROMPT,
-                    messages: buildMessages({
-                        userPrompt: prompt,
-                        images: [Screenshot.fromBuffer(buffer)],
-                    }),
-                    temperature: 0,
-                    output: Output.object({ schema: qwenBoundingBoxSchema }),
-                    timeout: AI_REQUEST_TIMEOUT_MS,
+                retry(() => {
+                    attempt += 1;
+                    return generateText({
+                        model: this.model,
+                        system: QWEN_OBJECT_DETECTOR_SYSTEM_PROMPT,
+                        messages: buildMessages({
+                            userPrompt: prompt,
+                            images: [Screenshot.fromBuffer(buffer)],
+                        }),
+                        temperature: 0,
+                        output: Output.object({ schema: qwenBoundingBoxSchema }),
+                        timeout: AI_REQUEST_TIMEOUT_MS,
+                    });
                 }),
             { wrapper: (error) => new ObjectGenerationFailedError(error) },
         );
@@ -72,7 +171,7 @@ export class QwenObjectDetector extends ObjectDetector {
         return result.output;
     }
 
-    private parseAndScaleBox({ bbox_2d, label }: QwenBoundingBox, { width, height }: ScreenResolution): DetectedObject {
+    private parseAndScaleBox({ bbox_2d }: QwenBoundingBox, { width, height }: ScreenResolution): DetectedObject {
         const [x1, y1, x2, y2] = bbox_2d;
 
         if (x1 == null || y1 == null || x2 == null || y2 == null)
@@ -90,7 +189,6 @@ export class QwenObjectDetector extends ObjectDetector {
                 width: Math.round((Math.abs(x2 - x1) / NORMALIZED_MAX) * width),
                 height: Math.round((Math.abs(y2 - y1) / NORMALIZED_MAX) * height),
             },
-            label,
         };
     }
 }

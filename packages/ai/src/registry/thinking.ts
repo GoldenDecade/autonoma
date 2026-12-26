@@ -33,9 +33,10 @@ const FIXED_VARIANT_SUFFIX_RE = /(?:^|[-_])(none|off|minimal|low|medium|high|xhi
 
 /**
  * Models known not to accept OpenAI `reasoning_effort` (TTS, audio, image generation,
- * non-reasoning wrappers). Omitting the parameter prevents 400 validation errors.
+ * non-reasoning wrappers, and gateway aliases that reject the parameter).
+ * Omitting the parameter prevents 400 validation errors.
  */
-const NO_REASONING_PARAM_RE = /(?:^|\/)(?:lyria|medgemma|v0-|gemini-nano-banana)|-tts$/i;
+const NO_REASONING_PARAM_RE = /(?:^|\/)(?:lyria|medgemma|v0-|gemini-nano-banana|gpt-sol$|qwen|deepseek)|-tts$/i;
 
 /**
  * Gemini models on OpenAI-compatible gateways (like CLIProxyAPI) accept `reasoning_effort: "none"`

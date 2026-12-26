@@ -8,7 +8,7 @@ export type ModelReasoningEffort = "none" | "low" | "medium" | "high";
 
 export type ModelSettings = Parameters<typeof defaultSettingsMiddleware>[0]["settings"];
 
-type ModelProviderOptions = {
+export type ModelProviderOptions = {
     groq?: GroqProviderOptions;
     google?: GoogleGenerativeAIProviderOptions;
     openai?: OpenAILanguageModelChatOptions;

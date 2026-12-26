@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    enforceSubmissionUniquenessGate,
     hasUnverifiedNoDuplicateClaim,
     sanitizeUnverifiedReasoning,
     verifyPrimarySubmission,
@@ -100,5 +101,42 @@ describe("sanitizeUnverifiedReasoning", () => {
         });
         expect(ok.blocked).toBe(false);
         expect(ok.reasoning).toContain("Verified exactly 1 primary draft");
+    });
+});
+
+describe("enforceSubmissionUniquenessGate intent matching", () => {
+    it("does not trigger on generic Submit button instructions such as login forms", () => {
+        const gate = enforceSubmissionUniquenessGate({
+            instruction: "Click the Submit button to log in",
+            success: true,
+            reasoning: "Logged into the dashboard successfully.",
+            generatedSteps: [],
+        });
+
+        expect(gate.triggered).toBe(false);
+        expect(gate.passed).toBe(true);
+        expect(gate.duplicateStatus).toBe("not_applicable");
+    });
+
+    it("triggers on English and Chinese draft or editorial review submission flows", () => {
+        const english = enforceSubmissionUniquenessGate({
+            instruction: "Submit the draft for editorial review",
+            success: true,
+            reasoning: "Submitted once.",
+            generatedSteps: [],
+        });
+        expect(english.triggered).toBe(true);
+        expect(english.passed).toBe(false);
+        expect(english.duplicateStatus).toBe("unverified");
+
+        const chinese = enforceSubmissionUniquenessGate({
+            instruction: "将这篇稿件送审一次并确认结果",
+            success: true,
+            reasoning: "已送审。",
+            generatedSteps: [],
+        });
+        expect(chinese.triggered).toBe(true);
+        expect(chinese.passed).toBe(false);
+        expect(chinese.duplicateStatus).toBe("unverified");
     });
 });

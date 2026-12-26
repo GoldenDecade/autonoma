@@ -7,6 +7,7 @@ export { ModelRegistry, type LanguageModel, type VideoModel, NotAVideoModelError
 export type { ModelOptions, ModelReasoningEffort } from "./registry/options";
 export { MODEL_ENTRIES, OPENROUTER_MODEL_ENTRIES } from "./registry/model-entries";
 export { openRouterProvider, createUnifiedOpenAIProvider } from "./registry/providers";
+export { createProxyFetch, shouldUseProxyForTarget } from "./registry/proxy-fetch";
 export {
     type ThinkingDepth,
     THINKING_DEPTH_VALUES,
@@ -75,6 +76,8 @@ export {
     ToolCallFailedFatally,
     MultipleResultCalls,
     withModelRetry,
+    buildRetry,
+    getDefaultLogger,
     AgentTool,
     type AgentToolModelOutput,
     type AgentToolModelOutputOptions,

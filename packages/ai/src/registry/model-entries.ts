@@ -4,7 +4,7 @@ import { InlineMp4VideoUploader } from "../object/video/inline-mp4-video-uploade
 import { VideoProcessor, type VideoUploader } from "../object/video/video-processor";
 import { type CostFunction, inputCacheCostFunction, simpleCostFunction } from "./costs";
 import type { LanguageModel } from "./model-registry";
-import type { ModelReasoningEffort } from "./options";
+import type { ModelProviderOptions, ModelReasoningEffort } from "./options";
 import { googleProvider, groqProvider, openRouterProvider } from "./providers";
 
 export interface ModelEntry {
@@ -15,6 +15,11 @@ export interface ModelEntry {
      * an explicit `reasoning` option in {@link ModelRegistry.getModel}.
      */
     defaultReasoning?: ModelReasoningEffort;
+    /**
+     * Optional slot-level default provider options merged beneath any caller-supplied
+     * `providerOptions` in {@link ModelRegistry.getModel}.
+     */
+    defaultProviderOptions?: ModelProviderOptions;
     /**
      * Factory for the {@link VideoUploader} this model needs to accept video input. Present only on
      * video-capable entries: the model and the uploader its provider requires are declared together
