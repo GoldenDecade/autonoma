@@ -37,7 +37,9 @@ import {
   useLinkRepository,
 } from "lib/query/github.queries";
 import { trpc } from "lib/trpc";
+import { Globe } from "lucide-react";
 import { Component, Suspense, useState, type ReactNode } from "react";
+import { CreateApplicationDialog } from "routes/_blacklight/_app-shell/-create-application-dialog";
 import { z } from "zod";
 import { OnboardingPageHeader } from "./-components/onboarding-page-header";
 
@@ -101,6 +103,9 @@ export function AddAppPage({
   manageUrl?: string;
   origin?: OnboardingOrigin;
 }) {
+  const navigate = useNavigate();
+  const [directUrlDialogOpen, setDirectUrlDialogOpen] = useState(false);
+
   return (
     <>
       <OnboardingPageHeader
@@ -110,9 +115,41 @@ export function AddAppPage({
           </div>
         }
         title="Add your app"
-        description={<p className="max-w-2xl">Connect the repository Autonoma will deploy and review.</p>}
+        description={
+          <p className="max-w-2xl">Connect a live URL directly or link a GitHub repository to deploy and review.</p>
+        }
         descriptionClassName="text-sm"
       />
+
+      <div className="mb-8 max-w-2xl border border-border-mid bg-surface-raised p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-text-primary">
+              <Globe className="size-4 text-primary-ink" />
+              Connect by Live URL (No GitHub Required)
+            </h2>
+            <p className="mt-1 font-mono text-2xs text-text-secondary">
+              Register a live web URL with a Desktop or Mobile H5 viewport preset to start running tests immediately.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="accent"
+            size="sm"
+            className="shrink-0 gap-2 font-mono text-xs font-bold uppercase"
+            onClick={() => setDirectUrlDialogOpen(true)}
+            aria-label="onboarding-connect-live-url"
+          >
+            <Globe className="size-3.5" />
+            Connect by Live URL
+          </Button>
+        </div>
+      </div>
+
+      <div className="mb-4 flex max-w-2xl items-center gap-3">
+        <span className="font-mono text-3xs uppercase tracking-widest text-text-secondary">Or connect with GitHub</span>
+        <span className="h-px flex-1 bg-border-dim" />
+      </div>
 
       <AddAppErrorBoundary>
         <Suspense fallback={<AddAppSkeleton />}>
@@ -123,6 +160,14 @@ export function AddAppPage({
           />
         </Suspense>
       </AddAppErrorBoundary>
+
+      <CreateApplicationDialog
+        open={directUrlDialogOpen}
+        onOpenChange={setDirectUrlDialogOpen}
+        onCreated={({ slug }) => {
+          void navigate({ to: "/app/$appSlug/tests", params: { appSlug: slug } });
+        }}
+      />
     </>
   );
 }

@@ -27,8 +27,12 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug")({
     // routed out of the page batch, and it is the read the shell was deliberately narrowed to. This
     // is the only place the shell awaits a server read, and it is unavoidable - a redirect decided
     // after the dashboard paints is a flash of the screen we are trying to keep people out of.
-    if (!isSettingsPath(location.pathname, appSlug)) {
-      const navState = await ensureShellNavState(queryClient, app.id).catch(() => undefined);
+    const isUrlModeApp = app.githubRepositoryId == null && app.mainBranch.deployment?.webDeployment?.url != null;
+    if (!isSettingsPath(location.pathname, appSlug) && !isUrlModeApp) {
+      const navState = await ensureShellNavState(queryClient, app.id).catch((err) => {
+        console.warn("Failed to load onboarding navState", { appId: app.id, err });
+        return undefined;
+      });
       if (navState != null && !navState.setupComplete) {
         throw redirect({ to: "/onboarding", search: buildOnboardingSearch(undefined, app.id) });
       }

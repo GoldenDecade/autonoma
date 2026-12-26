@@ -26,7 +26,9 @@ import { isMidOnboarding } from "lib/onboarding/app-onboarding";
 import { navigateToOnboarding } from "lib/onboarding/navigate-to-onboarding";
 import { buildOnboardingSearch } from "lib/onboarding/onboarding-search";
 import { useDeleteApplication } from "lib/query/app-shell.queries";
+import { Plus } from "lucide-react";
 import { useState } from "react";
+import { CreateApplicationDialog } from "../-create-application-dialog";
 
 function DiscardConfirmDialog({
   appName,
@@ -73,6 +75,7 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
   const navigate = useNavigate();
   const deleteApp = useDeleteApplication();
   const [discardTarget, setDiscardTarget] = useState<{ id: string; name: string }>();
+  const [createWebAppOpen, setCreateWebAppOpen] = useState(false);
 
   const incompleteApps = applications.filter(isMidOnboarding);
   const completedApps = applications.filter((app) => !isMidOnboarding(app));
@@ -107,6 +110,13 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
           >
             <PlusIcon size={14} weight="bold" />
             Add app
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="gap-1.5 text-text-primary"
+            onClick={() => setCreateWebAppOpen(true)}
+          >
+            <Plus className="size-3.5" />
+            Add Web App
           </DropdownMenuItem>
 
           {incompleteApps.length > 0 && (
@@ -148,13 +158,15 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
             <>
               <DropdownMenuSeparator />
               {completedApps.map((app) => {
-                const hasNoRepo = app.githubRepositoryId == null;
+                const isUrlMode =
+                  app.githubRepositoryId == null && app.mainBranch.deployment?.webDeployment?.url != null;
+                const needsRepo = app.githubRepositoryId == null && !isUrlMode;
                 return (
                   <DropdownMenuItem
                     key={app.id}
                     className={app.slug === currentApp.slug ? "text-primary-ink" : ""}
                     onClick={() => {
-                      if (hasNoRepo) {
+                      if (needsRepo) {
                         void navigate({ to: "/app/$appSlug/settings", params: { appSlug: app.slug } });
                       } else {
                         void navigate({ to: "/app/$appSlug", params: { appSlug: app.slug } });
@@ -163,7 +175,7 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
                   >
                     <span className="flex items-center gap-2">
                       {app.name}
-                      {hasNoRepo && (
+                      {needsRepo && (
                         <WarningCircleIcon size={14} weight="fill" className="shrink-0 text-status-critical" />
                       )}
                     </span>
@@ -186,6 +198,14 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
           deleteApp.mutate({ id: discardTarget.id }, { onSuccess: () => setDiscardTarget(undefined) });
         }}
         isPending={deleteApp.isPending}
+      />
+
+      <CreateApplicationDialog
+        open={createWebAppOpen}
+        onOpenChange={setCreateWebAppOpen}
+        onCreated={({ slug }) => {
+          void navigate({ to: "/app/$appSlug/tests", params: { appSlug: slug } });
+        }}
       />
     </>
   );

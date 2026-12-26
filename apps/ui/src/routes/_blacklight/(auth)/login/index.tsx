@@ -1,6 +1,7 @@
 import { Badge, BrailleSpinner, Button, Skeleton } from "@autonoma/blacklight";
 import { LAST_SOCIAL_PROVIDER_COOKIE, isPreviewHostname } from "@autonoma/types";
 import { GithubLogoIcon } from "@phosphor-icons/react/GithubLogo";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Google } from "components/icons/google";
 import { Microsoft } from "components/icons/microsoft";
@@ -9,7 +10,8 @@ import { useAuthClient } from "lib/auth";
 import { postSignInUrl } from "lib/auth-redirect";
 import { ensureSocialProvidersData, useSocialProviders } from "lib/query/auth.queries";
 import { toastManager } from "lib/toast-manager";
-import type { RouterOutputs } from "lib/trpc";
+import { type RouterOutputs, trpc } from "lib/trpc";
+import { ShieldCheck } from "lucide-react";
 import * as React from "react";
 import { EmailPasswordForm } from "./-components/email-password-form";
 
@@ -220,13 +222,76 @@ function SocialSignInButton({ provider, pendingProvider, isLastUsed, onSignIn }:
   );
 }
 
-function SocialSignIn() {
+function useOidcSignIn() {
+  const authClient = useAuthClient();
+  const { redirectTo } = Route.useSearch();
+  const [isPending, setIsPending] = React.useState(false);
+
+  const signIn = async (providerId: string) => {
+    setIsPending(true);
+    try {
+      const { error } = await authClient.signIn.oauth2({
+        providerId,
+        callbackURL: postSignInUrl(window.location.origin, redirectTo),
+        errorCallbackURL: `${window.location.origin}/login`,
+      });
+      if (error != null) {
+        setIsPending(false);
+        signInFailedToast();
+      }
+    } catch (err) {
+      console.error("OIDC sign-in failed", { providerId, err });
+      setIsPending(false);
+      signInFailedToast();
+    }
+  };
+
+  return { signIn, isPending };
+}
+
+function OidcSignInButton({
+  provider,
+  isPending,
+  onSignIn,
+}: {
+  provider: { id: string; name: string };
+  isPending: boolean;
+  onSignIn: (providerId: string) => Promise<void>;
+}) {
+  return (
+    <Button
+      variant="default"
+      size="lg"
+      className="w-full gap-3"
+      onClick={() => void onSignIn(provider.id)}
+      disabled={isPending}
+    >
+      {isPending ? <BrailleSpinner animation="braille" size="sm" /> : <ShieldCheck className="size-4" />}
+      <span>{isPending ? "Signing in..." : provider.name}</span>
+    </Button>
+  );
+}
+
+function AuthDivider() {
+  return (
+    <div className="flex items-center gap-3 py-1">
+      <span className="h-px flex-1 bg-border-dim" />
+      <span className="font-mono text-3xs uppercase tracking-wider text-text-secondary">or</span>
+      <span className="h-px flex-1 bg-border-dim" />
+    </div>
+  );
+}
+
+function SocialSignIn({ hasOidc }: { hasOidc: boolean }) {
   const { signIn, pendingProvider } = useSocialSignIn();
   const { data: providers } = useSocialProviders();
   const lastUsed = useLastSocialProvider(providers);
 
+  if (providers.length === 0) return null;
+
   return (
     <>
+      {hasOidc && <AuthDivider />}
       {orderByLastUsed(providers, lastUsed).map((provider) => (
         <SocialSignInButton
           key={provider}
@@ -252,6 +317,9 @@ export function SocialSignInSkeleton() {
 function LoginPage() {
   const dotSpotlight = useDotSpotlight();
   const isPreview = useIsPreviewEnvironment();
+  const oidcQuery = useQuery(trpc.auth.oidcProvider.queryOptions());
+  const oidcProvider = oidcQuery.data;
+  const oidcSignIn = useOidcSignIn();
   useErrorFromSearch();
 
   return (
@@ -289,11 +357,21 @@ function LoginPage() {
         </p>
 
         <div className="mt-8 flex w-full flex-col gap-3">
+          {oidcProvider != null && (
+            <OidcSignInButton
+              provider={oidcProvider}
+              isPending={oidcSignIn.isPending}
+              onSignIn={oidcSignIn.signIn}
+            />
+          )}
           {isPreview ? (
-            <EmailPasswordForm />
+            <>
+              {oidcProvider != null && <AuthDivider />}
+              <EmailPasswordForm />
+            </>
           ) : (
             <React.Suspense fallback={<SocialSignInSkeleton />}>
-              <SocialSignIn />
+              <SocialSignIn hasOidc={oidcProvider != null} />
             </React.Suspense>
           )}
         </div>

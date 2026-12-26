@@ -13,9 +13,11 @@ import {
   Label,
 } from "@autonoma/blacklight";
 import { useCreateApplication, useUploadPackage } from "lib/query/applications.queries";
+import { Monitor, Smartphone } from "lucide-react";
 import { useRef, useState } from "react";
 
 type Architecture = "WEB" | "IOS" | "ANDROID";
+type ViewportPreset = "desktop" | "mobile";
 
 const ARCHITECTURES: { value: Architecture; label: string }[] = [
   { value: "WEB", label: "Web" },
@@ -23,17 +25,24 @@ const ARCHITECTURES: { value: Architecture; label: string }[] = [
   { value: "ANDROID", label: "Android" },
 ];
 
+const VIEWPORT_PRESETS: { value: ViewportPreset; label: string; dimensions: string }[] = [
+  { value: "desktop", label: "Desktop", dimensions: "1920x1080" },
+  { value: "mobile", label: "Mobile H5", dimensions: "390x844" },
+];
+
 const ACCEPTED_PACKAGE_EXTENSIONS = ".apk,.app,.ipa";
 
 interface CreateApplicationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCreated?: (app: { id: string; slug: string }) => void;
 }
 
 function buildCreateApplicationFormData(params: {
   name: string;
   architecture: Architecture;
   url: string;
+  viewportPreset: ViewportPreset;
   file: string;
   packageUrl: string;
   photo: string;
@@ -47,6 +56,7 @@ function buildCreateApplicationFormData(params: {
 
   if (params.architecture === "WEB") {
     metadata.url = params.url;
+    metadata.viewportPreset = params.viewportPreset;
     if (params.file.length > 0) metadata.file = params.file;
   } else {
     metadata.packageUrl = params.packageUrl;
@@ -57,10 +67,11 @@ function buildCreateApplicationFormData(params: {
   return formData;
 }
 
-export function CreateApplicationDialog({ open, onOpenChange }: CreateApplicationDialogProps) {
+export function CreateApplicationDialog({ open, onOpenChange, onCreated }: CreateApplicationDialogProps) {
   const [name, setName] = useState("");
   const [architecture, setArchitecture] = useState<Architecture>("WEB");
   const [url, setUrl] = useState("");
+  const [viewportPreset, setViewportPreset] = useState<ViewportPreset>("desktop");
   const [file, setFile] = useState("");
   const [packageUrl, setPackageUrl] = useState("");
   const [photo, setPhoto] = useState("");
@@ -74,6 +85,7 @@ export function CreateApplicationDialog({ open, onOpenChange }: CreateApplicatio
     setName("");
     setArchitecture("WEB");
     setUrl("");
+    setViewportPreset("desktop");
     setFile("");
     setPackageUrl("");
     setPhoto("");
@@ -112,15 +124,17 @@ export function CreateApplicationDialog({ open, onOpenChange }: CreateApplicatio
       name: trimmedName,
       architecture,
       url: url.trim(),
+      viewportPreset,
       file: file.trim(),
       packageUrl,
       photo: photo.trim(),
     });
 
     createApplication.mutate(formData, {
-      onSuccess: () => {
+      onSuccess: (created) => {
         onOpenChange(false);
         resetForm();
+        onCreated?.({ id: created.id, slug: created.slug });
       },
     });
   }
@@ -187,6 +201,36 @@ export function CreateApplicationDialog({ open, onOpenChange }: CreateApplicatio
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
                     placeholder="https://example.com"
                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label>Viewport preset</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {VIEWPORT_PRESETS.map((preset) => {
+                      const isSelected = viewportPreset === preset.value;
+                      return (
+                        <Button
+                          key={preset.value}
+                          type="button"
+                          variant={isSelected ? "default" : "outline"}
+                          size="sm"
+                          className="h-auto flex-col items-start gap-0.5 px-3 py-2 text-left"
+                          onClick={() => setViewportPreset(preset.value)}
+                          aria-pressed={isSelected}
+                          aria-label={`create-application-select-viewport-${preset.value}`}
+                        >
+                          <span className="flex items-center gap-1.5 font-medium">
+                            {preset.value === "desktop" ? (
+                              <Monitor className="size-3.5 shrink-0" />
+                            ) : (
+                              <Smartphone className="size-3.5 shrink-0" />
+                            )}
+                            {preset.label}
+                          </span>
+                          <span className="font-mono text-3xs opacity-80">{preset.dimensions}</span>
+                        </Button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="create-app-file">Upload file (S3 URI, optional)</Label>

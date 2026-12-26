@@ -1,14 +1,18 @@
-import { Button, Skeleton } from "@autonoma/blacklight";
+import { BrailleSpinner, Button, Skeleton } from "@autonoma/blacklight";
 import { BroadcastIcon } from "@phosphor-icons/react/Broadcast";
 import { PencilSimpleIcon } from "@phosphor-icons/react/PencilSimple";
 import { SlidersHorizontalIcon } from "@phosphor-icons/react/SlidersHorizontal";
 import { SparkleIcon } from "@phosphor-icons/react/Sparkle";
-import { createFileRoute, notFound, Outlet, redirect } from "@tanstack/react-router";
-import { useAuth } from "lib/auth";
+import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, notFound, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { useAPIMutation } from "lib/query/api-queries";
 import { ensureBranchData } from "lib/query/branches.queries";
+import { trpc } from "lib/trpc";
+import { Play } from "lucide-react";
 import { Suspense } from "react";
 import { useIsMainBranchSelected, useSelectedBranch } from "../-use-selected-branch";
 import { AppLink } from "../../-app-link";
+import { useCurrentApplication } from "../../-use-current-application";
 import { BranchPicker } from "./-branch-picker";
 import { TestsTreeProvider } from "./-tests-tree/tests-tree-context";
 import { TestsTreePanel } from "./-tests-tree/tests-tree-panel";
@@ -108,13 +112,27 @@ function BranchMeta({
 }
 
 function TestsPage() {
+  const currentApp = useCurrentApplication();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const branch = useSelectedBranch();
   const isMain = useIsMainBranchSelected();
   const testCount = branch.activeSnapshot.testCaseAssignments.length;
   const hasPending = branch.pendingSnapshotId != null;
-  const { isAdmin } = useAuth();
 
   const changes = useBranchTestChanges(branch.id, !isMain);
+  const runSuite = useAPIMutation({
+    ...trpc.applications.runSuite.mutationOptions({
+      onSuccess: () => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.generations.list.queryKey({ applicationId: currentApp.id }),
+        });
+        void navigate({ to: "/app/$appSlug/runs", params: { appSlug: currentApp.slug } });
+      },
+    }),
+    successToast: { title: "Suite run started" },
+    errorToast: { title: "Failed to start suite run" },
+  });
 
   const header = (
     <header className="flex items-start justify-between gap-4">
@@ -157,12 +175,20 @@ function TestsPage() {
           <BroadcastIcon size={12} />
           Scenarios
         </Button>
-        {isAdmin && (
-          <Button size="sm" className="gap-1.5 font-mono text-2xs" render={<AppLink to="/app/$appSlug/edit" />}>
-            <PencilSimpleIcon size={12} />
-            {hasPending ? "Continue editing" : "Edit test suite"}
-          </Button>
-        )}
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5 font-mono text-2xs"
+          disabled={testCount === 0 || runSuite.isPending}
+          onClick={() => runSuite.mutate({ applicationId: currentApp.id })}
+        >
+          {runSuite.isPending ? <BrailleSpinner animation="braille" size="sm" /> : <Play className="size-3.5" />}
+          {runSuite.isPending ? "Starting..." : "Run All"}
+        </Button>
+        <Button size="sm" className="gap-1.5 font-mono text-2xs" render={<AppLink to="/app/$appSlug/edit" />}>
+          <PencilSimpleIcon size={12} />
+          {hasPending ? "Continue editing" : "Edit test suite"}
+        </Button>
       </div>
     </header>
   );

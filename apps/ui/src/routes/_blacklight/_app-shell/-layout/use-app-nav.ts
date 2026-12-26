@@ -3,6 +3,7 @@ import { CreditCardIcon } from "@phosphor-icons/react/CreditCard";
 import { GearSixIcon } from "@phosphor-icons/react/GearSix";
 import { HouseIcon } from "@phosphor-icons/react/House";
 import type { Icon } from "@phosphor-icons/react/lib";
+import { PlayCircleIcon } from "@phosphor-icons/react/PlayCircle";
 import { ShieldCheckIcon } from "@phosphor-icons/react/ShieldCheck";
 import { useLocation, useParams, useRouteContext } from "@tanstack/react-router";
 import { useAuth } from "lib/auth";
@@ -65,6 +66,7 @@ export function useAppNav(): AppNav {
     const sections: AppNavItem[] = [
         { icon: HouseIcon, label: "Home", href: `${base}/pull-requests` },
         { icon: BugIcon, label: "Tests", href: `${base}/tests` },
+        { icon: PlayCircleIcon, label: "Runs", href: `${base}/runs` },
     ];
 
     // App admin is a destination inside this application, so it sits beside the other two rather than in the
