@@ -38,6 +38,7 @@ import { Route as BlacklightauthLoginTestAccountRouteImport } from './routes/_bl
 import { Route as BlacklightAppShellAppAppSlugRouteRouteImport } from './routes/_blacklight/_app-shell/app.$appSlug/route'
 import { Route as BlacklightAppShellAppAppSlugIndexRouteImport } from './routes/_blacklight/_app-shell/app.$appSlug/index'
 import { Route as BlacklightAppShellAdminPreviewkitIndexRouteImport } from './routes/_blacklight/_app-shell/admin/previewkit/index'
+import { Route as BlacklightAppShellAppAppSlugRunsRouteImport } from './routes/_blacklight/_app-shell/app.$appSlug/runs'
 import { Route as BlacklightAppShellAppAppSlugTestsRouteRouteImport } from './routes/_blacklight/_app-shell/app.$appSlug/tests/route'
 import { Route as BlacklightAppShellAppAppSlugSettingsRouteRouteImport } from './routes/_blacklight/_app-shell/app.$appSlug/settings/route'
 import { Route as BlacklightAppShellAppAppSlugAdminRouteRouteImport } from './routes/_blacklight/_app-shell/app.$appSlug/admin/route'
@@ -241,6 +242,12 @@ const BlacklightAppShellAdminPreviewkitIndexRoute =
     id: '/admin/previewkit/',
     path: '/admin/previewkit/',
     getParentRoute: () => BlacklightAppShellRouteRoute,
+  } as any)
+const BlacklightAppShellAppAppSlugRunsRoute =
+  BlacklightAppShellAppAppSlugRunsRouteImport.update({
+    id: '/runs',
+    path: '/runs',
+    getParentRoute: () => BlacklightAppShellAppAppSlugRouteRoute,
   } as any)
 const BlacklightAppShellAppAppSlugTestsRouteRoute =
   BlacklightAppShellAppAppSlugTestsRouteRouteImport.update({
@@ -562,6 +569,7 @@ export interface FileRoutesByFullPath {
   '/app/$appSlug/admin': typeof BlacklightAppShellAppAppSlugAdminRouteRouteWithChildren
   '/app/$appSlug/settings': typeof BlacklightAppShellAppAppSlugSettingsRouteRouteWithChildren
   '/app/$appSlug/tests': typeof BlacklightAppShellAppAppSlugTestsRouteRouteWithChildren
+  '/app/$appSlug/runs': typeof BlacklightAppShellAppAppSlugRunsRoute
   '/admin/previewkit/': typeof BlacklightAppShellAdminPreviewkitIndexRoute
   '/app/$appSlug/': typeof BlacklightAppShellAppAppSlugIndexRoute
   '/app/$appSlug/pull-requests/$prNumber': typeof BlacklightAppShellAppAppSlugPullRequestsPrNumberTabsRouteRouteWithChildren
@@ -627,6 +635,7 @@ export interface FileRoutesByTo {
   '/admin/compute-billing': typeof BlacklightAppShellAdminComputeBillingRoute
   '/login': typeof BlacklightauthLoginIndexRoute
   '/admin': typeof BlacklightAppShellAdminIndexRoute
+  '/app/$appSlug/runs': typeof BlacklightAppShellAppAppSlugRunsRoute
   '/admin/previewkit': typeof BlacklightAppShellAdminPreviewkitIndexRoute
   '/app/$appSlug': typeof BlacklightAppShellAppAppSlugIndexRoute
   '/app/$appSlug/pull-requests/$prNumber': typeof BlacklightAppShellAppAppSlugPullRequestsPrNumberTabsIndexRoute
@@ -697,6 +706,7 @@ export interface FileRoutesById {
   '/_blacklight/_app-shell/app/$appSlug/admin': typeof BlacklightAppShellAppAppSlugAdminRouteRouteWithChildren
   '/_blacklight/_app-shell/app/$appSlug/settings': typeof BlacklightAppShellAppAppSlugSettingsRouteRouteWithChildren
   '/_blacklight/_app-shell/app/$appSlug/tests': typeof BlacklightAppShellAppAppSlugTestsRouteRouteWithChildren
+  '/_blacklight/_app-shell/app/$appSlug/runs': typeof BlacklightAppShellAppAppSlugRunsRoute
   '/_blacklight/_app-shell/admin/previewkit/': typeof BlacklightAppShellAdminPreviewkitIndexRoute
   '/_blacklight/_app-shell/app/$appSlug/': typeof BlacklightAppShellAppAppSlugIndexRoute
   '/_blacklight/_app-shell/app/$appSlug/pull-requests/$prNumber': typeof BlacklightAppShellAppAppSlugPullRequestsPrNumberRouteRouteWithChildren
@@ -770,6 +780,7 @@ export interface FileRouteTypes {
     | '/app/$appSlug/admin'
     | '/app/$appSlug/settings'
     | '/app/$appSlug/tests'
+    | '/app/$appSlug/runs'
     | '/admin/previewkit/'
     | '/app/$appSlug/'
     | '/app/$appSlug/pull-requests/$prNumber'
@@ -835,6 +846,7 @@ export interface FileRouteTypes {
     | '/admin/compute-billing'
     | '/login'
     | '/admin'
+    | '/app/$appSlug/runs'
     | '/admin/previewkit'
     | '/app/$appSlug'
     | '/app/$appSlug/pull-requests/$prNumber'
@@ -904,6 +916,7 @@ export interface FileRouteTypes {
     | '/_blacklight/_app-shell/app/$appSlug/admin'
     | '/_blacklight/_app-shell/app/$appSlug/settings'
     | '/_blacklight/_app-shell/app/$appSlug/tests'
+    | '/_blacklight/_app-shell/app/$appSlug/runs'
     | '/_blacklight/_app-shell/admin/previewkit/'
     | '/_blacklight/_app-shell/app/$appSlug/'
     | '/_blacklight/_app-shell/app/$appSlug/pull-requests/$prNumber'
@@ -1161,6 +1174,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/previewkit/'
       preLoaderRoute: typeof BlacklightAppShellAdminPreviewkitIndexRouteImport
       parentRoute: typeof BlacklightAppShellRouteRoute
+    }
+    '/_blacklight/_app-shell/app/$appSlug/runs': {
+      id: '/_blacklight/_app-shell/app/$appSlug/runs'
+      path: '/runs'
+      fullPath: '/app/$appSlug/runs'
+      preLoaderRoute: typeof BlacklightAppShellAppAppSlugRunsRouteImport
+      parentRoute: typeof BlacklightAppShellAppAppSlugRouteRoute
     }
     '/_blacklight/_app-shell/app/$appSlug/tests': {
       id: '/_blacklight/_app-shell/app/$appSlug/tests'
@@ -1658,6 +1678,7 @@ interface BlacklightAppShellAppAppSlugRouteRouteChildren {
   BlacklightAppShellAppAppSlugAdminRouteRoute: typeof BlacklightAppShellAppAppSlugAdminRouteRouteWithChildren
   BlacklightAppShellAppAppSlugSettingsRouteRoute: typeof BlacklightAppShellAppAppSlugSettingsRouteRouteWithChildren
   BlacklightAppShellAppAppSlugTestsRouteRoute: typeof BlacklightAppShellAppAppSlugTestsRouteRouteWithChildren
+  BlacklightAppShellAppAppSlugRunsRoute: typeof BlacklightAppShellAppAppSlugRunsRoute
   BlacklightAppShellAppAppSlugIndexRoute: typeof BlacklightAppShellAppAppSlugIndexRoute
   BlacklightAppShellAppAppSlugPullRequestsPrNumberRouteRoute: typeof BlacklightAppShellAppAppSlugPullRequestsPrNumberRouteRouteWithChildren
   BlacklightAppShellAppAppSlugFindingsFindingIdRoute: typeof BlacklightAppShellAppAppSlugFindingsFindingIdRoute
@@ -1679,6 +1700,8 @@ const BlacklightAppShellAppAppSlugRouteRouteChildren: BlacklightAppShellAppAppSl
       BlacklightAppShellAppAppSlugSettingsRouteRouteWithChildren,
     BlacklightAppShellAppAppSlugTestsRouteRoute:
       BlacklightAppShellAppAppSlugTestsRouteRouteWithChildren,
+    BlacklightAppShellAppAppSlugRunsRoute:
+      BlacklightAppShellAppAppSlugRunsRoute,
     BlacklightAppShellAppAppSlugIndexRoute:
       BlacklightAppShellAppAppSlugIndexRoute,
     BlacklightAppShellAppAppSlugPullRequestsPrNumberRouteRoute:

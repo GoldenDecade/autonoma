@@ -1,5 +1,13 @@
-import { describe, expect, test } from "vitest";
-import { S3Storage } from "../src/providers/s3-storage";
+import { beforeAll, describe, expect, test } from "vitest";
+import type { S3Storage as S3StorageClass } from "../src/providers/s3-storage";
+
+let S3Storage: typeof S3StorageClass;
+
+beforeAll(async () => {
+    process.env.TESTING = "true";
+    const mod = await import("../src/providers/s3-storage");
+    S3Storage = mod.S3Storage;
+});
 
 describe("S3Storage dual-endpoint presigning", () => {
     test("signs URLs with publicEndpoint host in path-style when endpoint is internal loopback", async () => {

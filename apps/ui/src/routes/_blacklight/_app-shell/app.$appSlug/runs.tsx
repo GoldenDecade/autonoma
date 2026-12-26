@@ -23,16 +23,7 @@ import { toGenerationBadgeVariant, toGenerationStatusLabel } from "lib/generatio
 import { useAPIMutation } from "lib/query/api-queries";
 import { ensureGenerationsListData, useGenerations } from "lib/query/generations.queries";
 import { trpc } from "lib/trpc";
-import {
-  Activity,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
-  FlaskConical,
-  Play,
-  Search,
-  XCircle,
-} from "lucide-react";
+import { Activity, CheckCircle2, ChevronRight, Clock, FlaskConical, Play, Search, XCircle } from "lucide-react";
 import { useState } from "react";
 import { AppLink } from "../-app-link";
 import { useCurrentApplication } from "../-use-current-application";
@@ -65,6 +56,15 @@ function matchesStatusFilter(status: GenerationItem["status"], filter: StatusFil
     case "running":
       return isActiveStatus(status);
   }
+}
+
+function formatDuration(durationMs: number | undefined): string {
+  if (durationMs == null || durationMs < 0) return "-";
+  const totalSeconds = Math.round(durationMs / 1000);
+  if (totalSeconds < 60) return `${totalSeconds}s`;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}m ${seconds}s`;
 }
 
 export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/runs")({
@@ -184,9 +184,23 @@ function RunsContent() {
       id: "steps",
       accessorKey: "stepCount",
       header: "Steps",
+      size: 90,
+      enableSorting: true,
+      cell: ({ row }) => (
+        <span className="font-mono text-sm tabular-nums text-text-secondary">{row.original.stepCount}</span>
+      ),
+    },
+    {
+      id: "durationMs",
+      accessorKey: "durationMs",
+      header: "Duration",
       size: 100,
       enableSorting: true,
-      cell: ({ row }) => <span className="font-mono text-sm tabular-nums text-text-secondary">{row.original.stepCount}</span>,
+      cell: ({ row }) => (
+        <span className="font-mono text-xs tabular-nums text-text-secondary">
+          {formatDuration(row.original.durationMs)}
+        </span>
+      ),
     },
     {
       id: "createdAt",
@@ -290,7 +304,9 @@ function RunsContent() {
             <span>Failed</span>
             <XCircle className={cn("size-3.5", summary.failed > 0 ? "text-status-critical" : "text-text-secondary")} />
           </MetricLabel>
-          <MetricValue className={cn("tabular-nums", summary.failed > 0 ? "text-status-critical" : "text-text-primary")}>
+          <MetricValue
+            className={cn("tabular-nums", summary.failed > 0 ? "text-status-critical" : "text-text-primary")}
+          >
             {summary.failed}
           </MetricValue>
           <span className="font-mono text-2xs text-text-secondary">Runs needing review</span>

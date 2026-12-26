@@ -112,11 +112,14 @@ function generation(
   return {
     id: `gen_fixture_${suffix}`,
     shortId: `gen-${suffix}`,
+    testCaseId: `tc_fixture_${suffix}`,
     testName,
     tags: [],
     stepCount: 6,
     status,
     createdAt: EPOCH,
+    updatedAt: EPOCH,
+    durationMs: status === "success" || status === "failed" ? 0 : undefined,
   };
 }
 
