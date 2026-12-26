@@ -10,6 +10,14 @@ export const env = createEnv({
     server: {
         REMOTE_BROWSER_URL: z.string().optional(),
         HEADLESS: z.string().optional(),
+        /**
+         * Disable Chromium sandbox flags for containerized Linux hosts without user namespaces.
+         * Defaults to disabled (false).
+         */
+        CHROMIUM_NO_SANDBOX: z
+            .enum(["true", "false"])
+            .optional()
+            .transform((value) => value === "true"),
         PREVIEWKIT_BYPASS_TOKEN_KEY: z.string().min(64).optional(),
         /**
          * Auto-handle native browser dialogs (alert / confirm / prompt) during generation.

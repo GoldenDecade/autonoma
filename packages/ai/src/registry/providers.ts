@@ -49,10 +49,15 @@ export const openRouterProvider = new LLMProvider(() => createOpenRouter({ apiKe
 
 /**
  * Create a unified OpenAI-compatible Chat Completions provider (e.g. CLIProxyAPI).
- * Uses `.chat(modelId)` so requests always target `/chat/completions` and includes an
- * explicit User-Agent header to avoid WAF/Cloudflare 1010 rejections.
+ * Uses `.chat(modelId)` so requests always target `/chat/completions`, includes an
+ * explicit User-Agent header to avoid WAF/Cloudflare 1010 rejections, and accepts
+ * an optional scoped `fetch` implementation (e.g. for HTTP CONNECT egress proxying).
  */
-export function createUnifiedOpenAIProvider(baseURL: string, apiKey: string): LLMProvider<{
+export function createUnifiedOpenAIProvider(
+    baseURL: string,
+    apiKey: string,
+    fetchFn?: typeof globalThis.fetch,
+): LLMProvider<{
     languageModel(modelId: string): LanguageModel;
 }> {
     return new LLMProvider(() => {
@@ -62,6 +67,7 @@ export function createUnifiedOpenAIProvider(baseURL: string, apiKey: string): LL
             headers: {
                 "User-Agent": "autonoma-ai/1.0",
             },
+            fetch: fetchFn,
         });
 
         return {

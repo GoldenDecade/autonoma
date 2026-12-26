@@ -5,7 +5,13 @@ import type { CostCollector } from "./cost-collector";
 import type { CostFunction } from "./costs";
 import type { ModelEntry } from "./model-entries";
 import { type MonitoringCallbacks, createLoggingMiddleware, mergeMonitoringCallbacks } from "./monitoring";
-import { type ModelOptions, type ModelReasoningEffort, type ModelSettings, buildSettings } from "./options";
+import {
+    type ModelOptions,
+    type ModelProviderOptions,
+    type ModelReasoningEffort,
+    type ModelSettings,
+    buildSettings,
+} from "./options";
 
 export type { LanguageModel };
 
@@ -33,6 +39,26 @@ interface ModelRegistryConfig<TModel extends string> {
     monitoring?: MonitoringCallbacks;
 }
 
+function mergeProviderOptions(
+    defaults: ModelProviderOptions | undefined,
+    overrides: ModelProviderOptions | undefined,
+): ModelProviderOptions | undefined {
+    if (defaults == null) return overrides;
+    if (overrides == null) return defaults;
+
+    return {
+        groq: defaults.groq != null || overrides.groq != null ? { ...defaults.groq, ...overrides.groq } : undefined,
+        google:
+            defaults.google != null || overrides.google != null
+                ? { ...defaults.google, ...overrides.google }
+                : undefined,
+        openai:
+            defaults.openai != null || overrides.openai != null
+                ? { ...defaults.openai, ...overrides.openai }
+                : undefined,
+    };
+}
+
 /**
  * The model registry holds all the {@link LanguageModel} instances, wrapping them with
  * monitoring capabilities. It is a stateless, construct-once singleton: per-run cost
@@ -43,6 +69,7 @@ export class ModelRegistry<TModel extends string> {
     private readonly pricing: Record<string, CostFunction>;
     private readonly uploaders: Record<string, VideoUploader>;
     private readonly slotDefaultReasoning: Partial<Record<TModel, ModelReasoningEffort>>;
+    private readonly slotDefaultProviderOptions: Map<TModel, ModelProviderOptions>;
     private readonly defaultSettings?: Omit<ModelSettings, "providerOptions">;
     private readonly monitoring?: MonitoringCallbacks;
 
@@ -71,6 +98,13 @@ export class ModelRegistry<TModel extends string> {
             ),
         ) as Partial<Record<TModel, ModelReasoningEffort>>;
 
+        this.slotDefaultProviderOptions = new Map();
+        for (const [key, entry] of entries) {
+            if (entry.defaultProviderOptions != null) {
+                this.slotDefaultProviderOptions.set(key, entry.defaultProviderOptions);
+            }
+        }
+
         this.defaultSettings = defaultSettings;
         this.monitoring = monitoring;
     }
@@ -88,6 +122,10 @@ export class ModelRegistry<TModel extends string> {
         const effectiveOptions: ModelOptions<TModel> = {
             ...options,
             reasoning: options.reasoning ?? this.slotDefaultReasoning[options.model],
+            providerOptions: mergeProviderOptions(
+                this.slotDefaultProviderOptions.get(options.model),
+                options.providerOptions,
+            ),
         };
         const settings = buildSettings({ ...this.defaultSettings, ...effectiveOptions }, model.modelId);
         // biome-ignore lint/style/noNonNullAssertion: This is guaranteed by construction

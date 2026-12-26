@@ -74,34 +74,50 @@ class ShutdownAfterFirstActivityInterceptor implements ActivityInboundCallsInter
 }
 
 runWithSentry({ name: "worker-web", dsn: env.SENTRY_DSN_WORKER_WEB }, async () => {
-    logger.info("Starting web worker job");
+    const persistent = env.WORKER_PERSISTENT;
+    const maxConcurrentActivityTaskExecutions = persistent ? env.WORKER_WEB_CONCURRENCY : 1;
+
+    logger.info("Starting web worker", {
+        taskQueue: TaskQueue.WEB,
+        extra: { persistent, maxConcurrentActivityTaskExecutions },
+    });
 
     let worker: Worker | undefined;
     let shuttingDown = false;
     let idleTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const shutdownInterceptor = new ShutdownAfterFirstActivityInterceptor(
-        () => worker,
-        () => {
-            if (idleTimer != null) {
-                clearTimeout(idleTimer);
-                idleTimer = undefined;
-            }
-        },
-    );
+    const activityInterceptors: NonNullable<
+        NonNullable<Parameters<typeof createTemporalWorker>[0]["interceptors"]>["activity"]
+    > = [sentryServiceInterceptor];
+
+    if (!persistent) {
+        const shutdownInterceptor = new ShutdownAfterFirstActivityInterceptor(
+            () => worker,
+            () => {
+                if (idleTimer != null) {
+                    clearTimeout(idleTimer);
+                    idleTimer = undefined;
+                }
+            },
+        );
+        activityInterceptors.push(() => ({ inbound: shutdownInterceptor }));
+    }
 
     worker = await createTemporalWorker({
         taskQueue: TaskQueue.WEB,
         activities,
-        maxConcurrentActivityTaskExecutions: 1,
+        maxConcurrentActivityTaskExecutions,
         interceptors: {
-            activity: [sentryServiceInterceptor, () => ({ inbound: shutdownInterceptor })],
+            activity: activityInterceptors,
         },
     });
 
     await writeFile("/tmp/worker-ready", "1");
 
-    logger.info("Web worker job ready, waiting for activity", { taskQueue: TaskQueue.WEB });
+    logger.info("Web worker ready, waiting for activity", {
+        taskQueue: TaskQueue.WEB,
+        extra: { persistent, maxConcurrentActivityTaskExecutions },
+    });
 
     const runPromise = worker.run();
 
@@ -124,13 +140,15 @@ runWithSentry({ name: "worker-web", dsn: env.SENTRY_DSN_WORKER_WEB }, async () =
         }
     };
 
-    idleTimer = setTimeout(() => {
-        logger.warn("No activity received within idle timeout, shutting down", {
-            taskQueue: TaskQueue.WEB,
-            idleTimeoutMs: IDLE_TIMEOUT_MS,
-        });
-        void shutdown("SIGTERM");
-    }, IDLE_TIMEOUT_MS);
+    if (!persistent) {
+        idleTimer = setTimeout(() => {
+            logger.warn("No activity received within idle timeout, shutting down", {
+                taskQueue: TaskQueue.WEB,
+                idleTimeoutMs: IDLE_TIMEOUT_MS,
+            });
+            void shutdown("SIGTERM");
+        }, IDLE_TIMEOUT_MS);
+    }
 
     process.once("SIGTERM", () => {
         void shutdown("SIGTERM");

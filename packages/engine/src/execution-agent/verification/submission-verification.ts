@@ -245,7 +245,7 @@ const SUBMISSION_INTENT_PATTERNS: RegExp[] = [
     /主稿/,
     /提交.*稿/,
     /稿件.*提交/,
-    /\bsubmit(?:ted|ting|sion)?\b/i,
+    /\bsubmit\b.{0,30}\b(?:draft|manuscript|editorial|review)\b/i,
     /\breview\s+queue\b/i,
     /\bpending\s+(?:draft|review|submission)\b/i,
     /\bprimary\s+draft\b/i,

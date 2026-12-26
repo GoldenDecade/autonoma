@@ -6,6 +6,11 @@ export const env = createEnv({
     extends: [loggerEnv],
     server: {
         SENTRY_DSN_WORKER_WEB: z.string().optional(),
+        WORKER_PERSISTENT: z
+            .enum(["true", "false"])
+            .optional()
+            .transform((value) => value === "true"),
+        WORKER_WEB_CONCURRENCY: z.coerce.number().int().positive().default(1),
     },
     runtimeEnv: process.env,
     emptyStringAsUndefined: true,

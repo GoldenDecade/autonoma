@@ -33,8 +33,14 @@ export async function connectBrowser() {
         }
     }
 
-    logger.info("Launching local browser");
-    return await chromium.launch({ headless: env.HEADLESS === "true" });
+    const headless = env.HEADLESS !== "false";
+    const args = ["--disable-dev-shm-usage"];
+    if (env.CHROMIUM_NO_SANDBOX) {
+        args.push("--no-sandbox", "--disable-setuid-sandbox");
+    }
+
+    logger.info("Launching local browser", { headless, noSandbox: env.CHROMIUM_NO_SANDBOX });
+    return await chromium.launch({ headless, args });
 }
 
 async function waitForRemoteBrowserHealth(endpoint: string, logger: ReturnType<typeof rootLogger.child>) {

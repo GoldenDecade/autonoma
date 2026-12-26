@@ -26,7 +26,7 @@ const MPDECIMATE_FRAC = 0.5;
 // Near-lossless x264 with NO downscale - the reviewer must read small text (exact `$` amounts, badges), so we
 // collapse *time*, never *pixels*.
 const CRF = 14;
-const PRESET = "slow";
+const PRESET = "veryfast";
 
 /**
  * Produce a dead-time-stripped mp4 from a run recording on disk: resample to 1 fps, drop frames identical to
