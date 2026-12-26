@@ -4,8 +4,8 @@ import net from "node:net";
 import tls from "node:tls";
 import { logger as rootLogger } from "@autonoma/logger";
 
-const CONNECT_TIMEOUT_MS = 10_000;
-const TLS_HANDSHAKE_TIMEOUT_MS = 10_000;
+const CONNECT_TIMEOUT_MS = 30_000;
+const TLS_HANDSHAKE_TIMEOUT_MS = 30_000;
 const NULL_BODY_STATUSES: ReadonlySet<number> = new Set([101, 204, 205, 304]);
 
 class ProxyTransportError extends Error {
@@ -536,7 +536,11 @@ function fetchHttpsViaProxy(target: URL, proxy: URL, reqInfo: NormalizedRequest)
                         fail(buildAbortError(signal));
                         return;
                     }
-                    fail(new Error(`Upstream TLS failed via proxy: ${sanitizeProxyError(error, proxy)}`, { cause: error }));
+                    fail(
+                        new Error(`Upstream TLS failed via proxy: ${sanitizeProxyError(error, proxy)}`, {
+                            cause: error,
+                        }),
+                    );
                 });
                 return connectedTls;
             };
