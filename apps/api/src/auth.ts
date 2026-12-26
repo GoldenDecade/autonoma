@@ -13,9 +13,10 @@ import { redisStorage } from "@better-auth/redis-storage";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
-import { jwt, mcp, oAuthProxy, organization } from "better-auth/plugins";
+import { genericOAuth, jwt, mcp, oAuthProxy, organization } from "better-auth/plugins";
 import type { CookieOptions } from "hono/utils/cookie";
 import type Redis from "ioredis";
+import { z } from "zod";
 import { env } from "./env";
 import { microsoftDomainAssertion } from "./microsoft-domain-assertion";
 import { PlatformEventEmitter } from "./posthog/emit-platform-events";
@@ -41,6 +42,13 @@ const EMAIL_PROVIDER = "email";
 const UNKNOWN_PROVIDER = "unknown";
 
 const INTERNAL_DOMAIN = `@${env.INTERNAL_DOMAIN}`;
+
+const ADMIN_EMAILS = new Set(
+    (env.ADMIN_EMAILS ?? "")
+        .split(",")
+        .map((email) => email.trim().toLowerCase())
+        .filter((email) => email.length > 0),
+);
 
 // Password sign-in/sign-up is otherwise disabled in production (social SSO
 // only) - this allowlist carves out an exception for non-SSO test
@@ -70,7 +78,9 @@ function titleCase(str: string): string {
 function readProviderParam(params: unknown): string | undefined {
     if (typeof params !== "object" || params == null) return undefined;
     const id = Reflect.get(params, "id");
-    return typeof id === "string" ? id : undefined;
+    if (typeof id === "string") return id;
+    const providerId = Reflect.get(params, "providerId");
+    return typeof providerId === "string" ? providerId : undefined;
 }
 
 /**
@@ -106,29 +116,56 @@ const AUTH_BASE_URL = env.BETTER_AUTH_URL ?? APP_URL;
 // the UI and API origins diverge, and a catalog pointing at the wrong host sends agents
 // somewhere their OAuth handshake is then rejected.
 export const MCP_RESOURCE_URL = env.MCP_RESOURCE_URL ?? AUTH_BASE_URL;
-const isProduction = env.NODE_ENV === "production";
 
-function decodeIdTokenPayload(idToken: string): {
-    hd?: string;
-    sub?: string;
-    name?: string;
-    email?: string;
-    picture?: string;
-    email_verified?: boolean;
-} {
+const IdTokenPayloadSchema = z.object({
+    hd: z.string().optional(),
+    sub: z.string().optional(),
+    name: z.string().optional(),
+    email: z.string().optional(),
+    preferred_username: z.string().optional(),
+    picture: z.string().optional(),
+    email_verified: z.boolean().optional(),
+});
+
+type IdTokenPayload = z.infer<typeof IdTokenPayloadSchema>;
+
+const OAuthTokenResponseSchema = z.object({
+    token_type: z.string().optional(),
+    access_token: z.string().optional(),
+    refresh_token: z.string().optional(),
+    id_token: z.string().optional(),
+    expires_in: z.number().optional(),
+    scope: z.string().optional(),
+});
+
+const OAuthUserInfoResponseSchema = z.object({
+    sub: z.union([z.string(), z.number()]).optional(),
+    name: z.string().optional(),
+    email: z.string().optional(),
+    preferred_username: z.string().optional(),
+    picture: z.string().optional(),
+    email_verified: z.boolean().optional(),
+});
+
+function nonEmptyString(value: string | number | undefined): string | undefined {
+    if (value == null) return undefined;
+    const str = String(value).trim();
+    return str.length > 0 ? str : undefined;
+}
+
+function decodeIdTokenPayload(idToken: string): IdTokenPayload {
     try {
         const payload = idToken.split(".")[1];
         if (payload == null) return {};
         const decoded = Buffer.from(payload.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf-8");
-        return JSON.parse(decoded) as {
-            hd?: string;
-            sub?: string;
-            name?: string;
-            email?: string;
-            picture?: string;
-            email_verified?: boolean;
-        };
-    } catch {
+        const parsed = IdTokenPayloadSchema.safeParse(JSON.parse(decoded));
+        if (!parsed.success) {
+            logger.warn("ID token payload failed schema validation", { extra: { issues: parsed.error.issues } });
+            return {};
+        }
+        return parsed.data;
+    } catch (error) {
+        logger.warn("Failed to decode ID token payload", { error });
         return {};
     }
 }
@@ -304,9 +341,12 @@ export async function ensureOrgMembership(
     // between sign-ins for the same user, which is why the Vercel path needed `vercelPreferredOrgKey`
     // in Redis to force a specific org. `lastOrganizationId` is joined through `member` so a
     // remembered choice the user is no longer a member of is ignored rather than trusted.
+    const normalizedEmail = email.trim().toLowerCase();
+    const isInternal = normalizedEmail.endsWith(INTERNAL_DOMAIN.toLowerCase()) || ADMIN_EMAILS.has(normalizedEmail);
+
     const user = await conn.user.findUnique({
         where: { id: userId },
-        select: { lastOrganizationId: true },
+        select: { lastOrganizationId: true, role: true },
     });
 
     const remembered =
@@ -332,6 +372,12 @@ export async function ensureOrgMembership(
         }));
 
     if (existing != null) {
+        if (isInternal && user?.role !== "admin") {
+            await conn.user.update({
+                where: { id: userId },
+                data: { role: "admin" },
+            });
+        }
         // A membership that already existed: make sure a customer row is there, but fund nothing.
         await ensureBillingProvisioning(conn, existing.organizationId);
         // Auto-joining a funded organization spends this address's own entitlement, so it cannot be
@@ -349,7 +395,6 @@ export async function ensureOrgMembership(
 
     logger.info(`No membership found for user ${userId} - creating org on login`);
 
-    const isInternal = email.endsWith(INTERNAL_DOMAIN);
     let orgId: string;
     let orgName: string;
     let orgSlug: string;
@@ -447,6 +492,66 @@ async function resolveSessionOrg(
 
 const SOCIAL_PROVIDER_IDS = ["google", "github", "microsoft"] as const;
 export type SocialProviderId = (typeof SOCIAL_PROVIDER_IDS)[number];
+
+interface GoogleProviderConfig {
+    clientId: string;
+    clientSecret: string;
+}
+
+/**
+ * Google OAuth app credentials, or undefined when this environment has none.
+ */
+function googleProvider(): GoogleProviderConfig | undefined {
+    const clientId = env.GOOGLE_CLIENT_ID;
+    const clientSecret = env.GOOGLE_CLIENT_SECRET;
+    if (clientId == null || clientSecret == null) {
+        logger.info("Google OAuth credentials not configured - Google sign-in is disabled");
+        return undefined;
+    }
+    return { clientId, clientSecret };
+}
+
+interface OidcProviderConfig {
+    providerId: string;
+    providerName: string;
+    clientId: string;
+    clientSecret: string;
+    issuer?: string;
+    authorizationUrl: string;
+    tokenUrl: string;
+    userInfoUrl: string;
+    backchannelHost?: string;
+}
+
+function oidcProviderConfig(): OidcProviderConfig | undefined {
+    const clientId = env.OIDC_CLIENT_ID;
+    const clientSecret = env.OIDC_CLIENT_SECRET;
+    const authorizationUrl = env.OIDC_AUTHORIZATION_URL;
+    const tokenUrl = env.OIDC_TOKEN_URL;
+    const userInfoUrl = env.OIDC_USERINFO_URL;
+    if (
+        clientId == null ||
+        clientSecret == null ||
+        authorizationUrl == null ||
+        tokenUrl == null ||
+        userInfoUrl == null
+    ) {
+        logger.info("OIDC SSO credentials not fully configured - generic OIDC sign-in is disabled");
+        return undefined;
+    }
+    return {
+        providerId: env.OIDC_PROVIDER_ID,
+        providerName: env.OIDC_PROVIDER_NAME,
+        clientId,
+        clientSecret,
+        issuer: env.OIDC_ISSUER,
+        authorizationUrl,
+        tokenUrl,
+        userInfoUrl,
+        backchannelHost: env.OIDC_BACKCHANNEL_HOST,
+    };
+}
+
 interface GithubProviderConfig {
     clientId: string;
     clientSecret: string;
@@ -543,13 +648,18 @@ function readClaimString(profile: unknown, claim: string): string | undefined {
 }
 
 // Resolved once: each builder logs when it finds nothing, and betterAuth and
-// ENABLED_SOCIAL_PROVIDERS must be built from the same answer.
+// ENABLED_SOCIAL_PROVIDERS / ENABLED_OIDC_PROVIDER must be built from the same answer.
+const GOOGLE_PROVIDER = googleProvider();
 const GITHUB_PROVIDER = githubProvider();
 const MICROSOFT_PROVIDER = microsoftProvider();
+const OIDC_PROVIDER = oidcProviderConfig();
+
+export const ENABLED_OIDC_PROVIDER: { id: string; name: string } | undefined =
+    OIDC_PROVIDER != null ? { id: OIDC_PROVIDER.providerId, name: OIDC_PROVIDER.providerName } : undefined;
 
 function resolveEnabledSocialProviders(): SocialProviderId[] {
-    // Google's credentials are required by env validation, so it is always available.
-    const providers: SocialProviderId[] = ["google"];
+    const providers: SocialProviderId[] = [];
+    if (GOOGLE_PROVIDER != null) providers.push("google");
     if (GITHUB_PROVIDER != null) providers.push("github");
     if (MICROSOFT_PROVIDER != null) providers.push("microsoft");
     return providers;
@@ -576,10 +686,152 @@ const SOCIAL_PROVIDER_LABELS: Record<SocialProviderId, string> = {
  */
 function formatEnabledSocialProviders(): string {
     const labels = ENABLED_SOCIAL_PROVIDERS.map((id) => SOCIAL_PROVIDER_LABELS[id]);
+    if (ENABLED_OIDC_PROVIDER != null) labels.push(ENABLED_OIDC_PROVIDER.name);
     const last = labels.at(-1);
     if (last == null) return "social";
     if (labels.length === 1) return last;
     return `${labels.slice(0, -1).join(", ")} or ${last}`;
+}
+
+function buildOidcBackchannelHeaders(backchannelHost: string | undefined): Record<string, string> {
+    if (backchannelHost == null) return {};
+    return {
+        "X-Forwarded-Host": backchannelHost,
+        "X-Forwarded-Proto": "https",
+    };
+}
+
+function oidcPlugins() {
+    if (OIDC_PROVIDER == null) return [];
+    const oidc = OIDC_PROVIDER;
+    logger.info("Generic OIDC SSO enabled", {
+        extra: {
+            providerId: oidc.providerId,
+            providerName: oidc.providerName,
+            hasBackchannelHost: oidc.backchannelHost != null,
+        },
+    });
+    return [
+        genericOAuth({
+            config: [
+                {
+                    providerId: oidc.providerId,
+                    clientId: oidc.clientId,
+                    clientSecret: oidc.clientSecret,
+                    issuer: oidc.issuer,
+                    authorizationUrl: oidc.authorizationUrl,
+                    tokenUrl: oidc.tokenUrl,
+                    userInfoUrl: oidc.userInfoUrl,
+                    scopes: ["openid", "profile", "email"],
+                    pkce: true,
+                    authentication: "basic",
+                    getToken: async (data) => {
+                        const basicAuth = Buffer.from(`${oidc.clientId}:${oidc.clientSecret}`).toString("base64");
+                        const body = new URLSearchParams({
+                            grant_type: "authorization_code",
+                            code: data.code,
+                            redirect_uri: data.redirectURI,
+                        });
+                        if (data.codeVerifier != null) {
+                            body.set("code_verifier", data.codeVerifier);
+                        }
+                        const response = await fetch(oidc.tokenUrl, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded",
+                                Authorization: `Basic ${basicAuth}`,
+                                ...buildOidcBackchannelHeaders(oidc.backchannelHost),
+                            },
+                            body: body.toString(),
+                        });
+                        if (!response.ok) {
+                            const errorBody = await response.text().catch((readError) => {
+                                logger.warn("Failed to read OIDC token error response body", { error: readError });
+                                return "";
+                            });
+                            logger.error("OIDC token exchange failed", {
+                                extra: { providerId: oidc.providerId, status: response.status, errorBody },
+                            });
+                            throw new Error(`OIDC token exchange failed with status ${response.status}`);
+                        }
+                        const parsed = OAuthTokenResponseSchema.parse(await response.json());
+                        return {
+                            tokenType: parsed.token_type,
+                            accessToken: parsed.access_token,
+                            refreshToken: parsed.refresh_token,
+                            idToken: parsed.id_token,
+                            accessTokenExpiresAt:
+                                parsed.expires_in != null ? new Date(Date.now() + parsed.expires_in * 1000) : undefined,
+                            scopes:
+                                parsed.scope != null
+                                    ? parsed.scope.split(/\s+/).filter((scope) => scope.length > 0)
+                                    : undefined,
+                        };
+                    },
+                    getUserInfo: async (tokens) => {
+                        const idClaims = tokens.idToken != null ? decodeIdTokenPayload(tokens.idToken) : {};
+                        let userInfoClaims: z.infer<typeof OAuthUserInfoResponseSchema> = {};
+
+                        if (tokens.accessToken != null) {
+                            try {
+                                const response = await fetch(oidc.userInfoUrl, {
+                                    method: "GET",
+                                    headers: {
+                                        Authorization: `Bearer ${tokens.accessToken}`,
+                                        ...buildOidcBackchannelHeaders(oidc.backchannelHost),
+                                    },
+                                });
+                                if (response.ok) {
+                                    const parsed = OAuthUserInfoResponseSchema.safeParse(await response.json());
+                                    if (parsed.success) {
+                                        userInfoClaims = parsed.data;
+                                    } else {
+                                        logger.warn("OIDC userinfo response failed schema validation", {
+                                            extra: { providerId: oidc.providerId, issues: parsed.error.issues },
+                                        });
+                                    }
+                                } else {
+                                    logger.warn("OIDC userinfo request returned non-OK status", {
+                                        extra: { providerId: oidc.providerId, status: response.status },
+                                    });
+                                }
+                            } catch (error) {
+                                logger.warn("OIDC userinfo request failed; falling back to ID token claims", {
+                                    error,
+                                    extra: { providerId: oidc.providerId },
+                                });
+                            }
+                        }
+
+                        const sub = nonEmptyString(userInfoClaims.sub) ?? nonEmptyString(idClaims.sub);
+                        if (sub == null) return null;
+
+                        const preferredUsername =
+                            nonEmptyString(userInfoClaims.preferred_username) ??
+                            nonEmptyString(idClaims.preferred_username);
+                        const email =
+                            nonEmptyString(userInfoClaims.email) ??
+                            nonEmptyString(idClaims.email) ??
+                            (preferredUsername != null ? `${preferredUsername}@${env.INTERNAL_DOMAIN}` : undefined);
+                        const name =
+                            nonEmptyString(userInfoClaims.name) ??
+                            nonEmptyString(idClaims.name) ??
+                            preferredUsername ??
+                            email;
+                        const image = nonEmptyString(userInfoClaims.picture) ?? nonEmptyString(idClaims.picture);
+
+                        return {
+                            id: sub,
+                            name,
+                            email,
+                            image,
+                            emailVerified: true,
+                        };
+                    },
+                },
+            ],
+        }),
+    ];
 }
 
 /**
@@ -709,47 +961,55 @@ export function buildAuth({ redisClient, conn, platformEvents: injectedPlatformE
             return [...STATIC_ORIGINS, ...(isDynamic ? [origin] : [])];
         },
         advanced: {
-            crossSubDomainCookies: {
-                enabled: isProduction,
-                domain: `.${env.INTERNAL_DOMAIN}`,
-            },
+            crossSubDomainCookies:
+                env.COOKIE_DOMAIN != null
+                    ? {
+                          enabled: true,
+                          domain: env.COOKIE_DOMAIN,
+                      }
+                    : {
+                          enabled: false,
+                      },
         },
         onAPIError: {
             errorURL: `${APP_URL}/login/workspace-required`,
         },
         socialProviders: {
-            google: {
-                clientId: env.GOOGLE_CLIENT_ID,
-                clientSecret: env.GOOGLE_CLIENT_SECRET,
-                scope: ["openid", "email", "profile"],
-                getUserInfo: async (token) => {
-                    if (token.idToken == null) return null;
-                    const payload = decodeIdTokenPayload(token.idToken);
-                    if (payload.email == null || payload.email === "") return null;
+            google:
+                GOOGLE_PROVIDER != null
+                    ? {
+                          clientId: GOOGLE_PROVIDER.clientId,
+                          clientSecret: GOOGLE_PROVIDER.clientSecret,
+                          scope: ["openid", "email", "profile"],
+                          getUserInfo: async (token) => {
+                              if (token.idToken == null) return null;
+                              const payload = decodeIdTokenPayload(token.idToken);
+                              if (payload.email == null || payload.email === "") return null;
 
-                    // `hd` is Google stating that this address belongs to a Workspace domain it
-                    // administers, and it is the whole answer for this provider: signing in as
-                    // `someone@acme.com` requires acme.com to be a Workspace domain, and Workspace
-                    // always sends `hd` - so its absence means a consumer account. Recorded here
-                    // because this is the only point that sees the id token; `ensureOrgMembership`
-                    // picks it up when it chooses the organization.
-                    await rememberSignupDomainAssertion(redisClient, payload.email, {
-                        provider: "google",
-                        managedDomain: payload.hd,
-                    });
+                              // `hd` is Google stating that this address belongs to a Workspace domain it
+                              // administers, and it is the whole answer for this provider: signing in as
+                              // `someone@acme.com` requires acme.com to be a Workspace domain, and Workspace
+                              // always sends `hd` - so its absence means a consumer account. Recorded here
+                              // because this is the only point that sees the id token; `ensureOrgMembership`
+                              // picks it up when it chooses the organization.
+                              await rememberSignupDomainAssertion(redisClient, payload.email, {
+                                  provider: "google",
+                                  managedDomain: payload.hd,
+                              });
 
-                    return {
-                        user: {
-                            id: payload.sub ?? "",
-                            name: payload.name ?? payload.email ?? "",
-                            email: payload.email ?? "",
-                            image: payload.picture,
-                            emailVerified: payload.email_verified ?? false,
-                        },
-                        data: payload,
-                    };
-                },
-            },
+                              return {
+                                  user: {
+                                      id: payload.sub ?? "",
+                                      name: payload.name ?? payload.email ?? "",
+                                      email: payload.email ?? "",
+                                      image: payload.picture,
+                                      emailVerified: payload.email_verified ?? false,
+                                  },
+                                  data: payload,
+                              };
+                          },
+                      }
+                    : undefined,
             github: GITHUB_PROVIDER,
             microsoft: microsoftProviderWithAssertion(redisClient),
         },
@@ -864,6 +1124,7 @@ export function buildAuth({ redisClient, conn, platformEvents: injectedPlatformE
                 },
             }),
             ...oauthProxyPlugins(),
+            ...oidcPlugins(),
             // MCP OAuth (Workstream B): turns Better Auth into the OAuth
             // authorization server for the /v1/mcp/* resource servers. `jwt()`
             // signs the access tokens (locally verifiable, no introspection

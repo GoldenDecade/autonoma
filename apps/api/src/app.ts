@@ -27,7 +27,9 @@ import { vercelInstallationsRouter, vercelProductsRouter } from "./vercel-market
 import { vercelMarketplaceRouter } from "./vercel-marketplace/vercel-marketplace.router";
 import { vercelWebhooksRouter } from "./vercel-marketplace/vercel-webhooks.router";
 
-const ALLOWED_ORIGINS = env.ALLOWED_ORIGINS;
+const ALLOWED_ORIGINS = env.ALLOWED_ORIGINS.split(",")
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
 const BODY_LOG_BLOCKLIST_PATHS = new Set(["/v1/stripe/webhook", "/v1/vercel/webhooks"]);
 // Prefixes whose request bodies must never be logged. Unlike the exact-match set
 // above, these cover routes with dynamic path segments - secret values flow
@@ -45,7 +47,7 @@ function isPostHogProxyPath(path: string): boolean {
 
 const corsOptions = {
     origin: (origin: string) => {
-        if (ALLOWED_ORIGINS.includes(origin)) return origin;
+        if (ALLOWED_ORIGINS.some((allowed) => allowed === origin)) return origin;
         if (/^https:\/\/alpha-[a-f0-9]+\.alpha\.agent\.autonoma\.app$/.test(origin)) return origin;
         // New alpha scheme (hash-only host <hash>.alpha.autonoma.app); migrating off the .alpha.agent.* hosts.
         if (/^https:\/\/[a-f0-9]+\.alpha\.autonoma\.app$/.test(origin)) return origin;

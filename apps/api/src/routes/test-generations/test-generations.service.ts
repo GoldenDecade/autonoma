@@ -223,6 +223,7 @@ export class TestGenerationsService extends Service {
                 id: true,
                 status: true,
                 createdAt: true,
+                updatedAt: true,
                 _count: { select: { attempts: true } },
                 testPlan: {
                     select: {
@@ -248,14 +249,18 @@ export class TestGenerationsService extends Service {
 
         return generations.map((gen) => {
             const testCase = gen.testPlan.testCase;
+            const isTerminal = gen.status === "success" || gen.status === "failed";
             return {
                 id: gen.id,
                 shortId: gen.id.slice(0, 8),
+                testCaseId: testCase.id,
                 testName: testCase.name,
                 tags: testCase.tags.map((tt) => tt.tag.name),
                 stepCount: gen._count.attempts,
                 status: gen.status,
                 createdAt: gen.createdAt,
+                updatedAt: gen.updatedAt,
+                durationMs: isTerminal ? Math.max(0, gen.updatedAt.getTime() - gen.createdAt.getTime()) : undefined,
             };
         });
     }

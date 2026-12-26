@@ -75,8 +75,22 @@ export const env = createEnv({
         // API must still boot everywhere else - the endpoint stays inert when unset.
         AUTONOMA_SHARED_SECRET: z.string().optional(),
         AUTONOMA_SIGNING_SECRET: z.string().optional(),
-        GOOGLE_CLIENT_ID: z.string().min(1),
-        GOOGLE_CLIENT_SECRET: z.string().min(1),
+        GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+        GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+
+        // Optional generic OIDC SSO provider (e.g. self-hosted Authelia). Registered only
+        // when client credentials and authorization/token/userinfo URLs are all set.
+        OIDC_PROVIDER_ID: z.string().min(1).default("authelia"),
+        OIDC_PROVIDER_NAME: z.string().min(1).default("SSO"),
+        OIDC_CLIENT_ID: z.string().min(1).optional(),
+        OIDC_CLIENT_SECRET: z.string().min(1).optional(),
+        OIDC_ISSUER: z.string().url().optional(),
+        OIDC_AUTHORIZATION_URL: z.string().url().optional(),
+        OIDC_TOKEN_URL: z.string().url().optional(),
+        OIDC_USERINFO_URL: z.string().url().optional(),
+        OIDC_BACKCHANNEL_HOST: z.string().min(1).optional(),
+        // Comma-separated emails auto-elevated to admin role and the shared internal org.
+        ADMIN_EMAILS: z.string().optional(),
 
         // Credentials of the GitHub OAuth app backing GitHub sign-in. Unrelated to
         // the GITHUB_APP_* secrets below, which authenticate the repo-facing GitHub
@@ -227,6 +241,8 @@ export const env = createEnv({
         // When true, swaps third-party integrations (currently just the GitHub app) for local-dev fakes
         // so the API can boot and serve requests without real credentials.
         LOCAL_DEV: z.stringbool().default(false),
+        // When true, disables the real GitHub App integration in self-hosted mode and uses LocalDevGitHubApp.
+        GITHUB_APP_DISABLED: z.stringbool().default(false),
         ENGINE_BILLING_SECRET: z.string().min(1).optional(),
 
         // AWS Secrets Manager — used by the secrets service to store per-app secrets.

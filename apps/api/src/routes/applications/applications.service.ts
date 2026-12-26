@@ -1,14 +1,18 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Application, PrismaClient } from "@autonoma/db";
-import { ApplicationArchitecture, Prisma, SnapshotStatus, TriggerSource } from "@autonoma/db";
-import { ConflictError, NotFoundError } from "@autonoma/errors";
+import { ApplicationArchitecture, OnboardingStep, Prisma, SnapshotStatus, TriggerSource } from "@autonoma/db";
+import { BadRequestError, ConflictError, NotFoundError } from "@autonoma/errors";
 import type { EncryptionHelper } from "@autonoma/scenario";
 import { APPLICATION_INSTRUCTIONS_MAX_LENGTH } from "@autonoma/types";
 import { toSlug } from "@autonoma/utils";
+import type { TestPlanItem, TriggerBatchGenerationParams, WorkflowRef } from "@autonoma/workflow";
 import { cancelInFlightAnalysisRuns } from "../../analysis/cancel-in-flight-analysis-runs";
 import { FIRST_ONBOARDING_STEP, OnboardingStepSchema } from "../onboarding/onboarding-step-order";
 import { Service } from "../service";
+import { assertBranchCanRun } from "../snapshot-edit/run-preconditions";
 import { ApplicationInstructionsConflictError } from "./application-instructions-conflict-error";
+
+const DISPATCH_FAILURE_REASONING = "Could not be started. Contact the Autonoma team for help.";
 
 const deploymentInclude = {
     mainBranch: {
@@ -28,6 +32,7 @@ type WebSpecificData = {
     architecture: typeof ApplicationArchitecture.WEB;
     url: string;
     file?: string;
+    viewportPreset?: "desktop" | "mobile";
 };
 
 type MobileSpecificData = {
@@ -43,6 +48,7 @@ type CreateApplicationFormDataInput = {
         architecture: ApplicationArchitecture;
         url?: string;
         file?: string;
+        viewportPreset?: "desktop" | "mobile";
         packageUrl?: string;
         packageName?: string;
         photo?: string;
@@ -114,6 +120,7 @@ export class ApplicationsService extends Service {
          * The link-time heal overwrites it with the repo's actual default.
          */
         private readonly fallbackDefaultBranch: string,
+        private readonly startGenerationBatch?: (params: TriggerBatchGenerationParams) => Promise<WorkflowRef>,
     ) {
         super();
     }
@@ -199,6 +206,7 @@ export class ApplicationsService extends Service {
                 architecture: ApplicationArchitecture.WEB,
                 url: metadata.url ?? "",
                 file: metadata.file,
+                viewportPreset: metadata.viewportPreset,
             });
         }
 
@@ -220,6 +228,13 @@ export class ApplicationsService extends Service {
         });
 
         try {
+            const viewportPreset = data.architecture === ApplicationArchitecture.WEB ? data.viewportPreset : undefined;
+            const isDirectUrlWebApp = data.architecture === ApplicationArchitecture.WEB && data.url.trim().length > 0;
+            const webhookHeaders =
+                isDirectUrlWebApp && viewportPreset != null
+                    ? { "x-autonoma-viewport": viewportPreset }
+                    : undefined;
+
             const result = await this.db.$transaction(async (tx) => {
                 const app = await tx.application.create({
                     data: {
@@ -267,6 +282,7 @@ export class ApplicationsService extends Service {
                     data: {
                         branchId: branch.id,
                         organizationId: data.organizationId,
+                        ...(webhookHeaders != null ? { webhookHeaders } : {}),
                         ...deploymentData,
                     },
                     select: { id: true },
@@ -300,10 +316,26 @@ export class ApplicationsService extends Service {
                 // row and no screen can advance a step that does not exist. Onboarding reads are
                 // queries and must not write, so this is the only thing that materialises it.
                 await tx.onboardingState.create({
-                    data: { applicationId: app.id, step: "github" },
+                    data: isDirectUrlWebApp
+                        ? { applicationId: app.id, step: OnboardingStep.completed, completedAt: new Date() }
+                        : { applicationId: app.id, step: OnboardingStep.github },
                 });
 
-                this.logger.info("Application created", { applicationId: app.id, branchId: branch.id });
+                if (isDirectUrlWebApp) {
+                    await tx.folder.create({
+                        data: {
+                            name: "Core Flows",
+                            applicationId: app.id,
+                            organizationId: data.organizationId,
+                        },
+                    });
+                }
+
+                this.logger.info("Application created", {
+                    applicationId: app.id,
+                    branchId: branch.id,
+                    extra: { isDirectUrlWebApp, viewportPreset: isDirectUrlWebApp ? viewportPreset : undefined },
+                });
 
                 return { application };
             });
@@ -608,6 +640,123 @@ export class ApplicationsService extends Service {
             }
             throw error;
         }
+    }
+
+    async runSuite(
+        applicationId: string,
+        organizationId: string,
+        testCaseIds?: string[],
+    ): Promise<{ batchId: string; generationIds: string[] }> {
+        this.logger.info("Running active suite for application", {
+            applicationId,
+            organizationId,
+            extra: { requestedTestCount: testCaseIds?.length },
+        });
+
+        const app = await this.db.application.findFirst({
+            where: { id: applicationId, organizationId, disabled: false },
+            select: {
+                id: true,
+                architecture: true,
+                mainBranch: {
+                    select: {
+                        id: true,
+                        activeSnapshotId: true,
+                        deployment: {
+                            select: {
+                                webDeployment: { select: { url: true } },
+                                mobileDeployment: { select: { deploymentId: true } },
+                            },
+                        },
+                    },
+                },
+            },
+        });
+        if (app == null) throw new NotFoundError("Application not found");
+        if (app.mainBranch == null) throw new NoMainBranchError(applicationId);
+
+        assertBranchCanRun(app.architecture, {
+            webDeployment: app.mainBranch.deployment?.webDeployment ?? undefined,
+            mobileDeployment: app.mainBranch.deployment?.mobileDeployment ?? undefined,
+        });
+
+        const activeSnapshotId = app.mainBranch.activeSnapshotId;
+        if (activeSnapshotId == null) {
+            throw new BadRequestError("No active snapshot configured for this application's main branch.");
+        }
+
+        const assignments = await this.db.testCaseAssignment.findMany({
+            where: {
+                snapshotId: activeSnapshotId,
+                planId: { not: null },
+                ...(testCaseIds != null ? { testCaseId: { in: testCaseIds } } : {}),
+            },
+            select: {
+                testCaseId: true,
+                planId: true,
+                plan: { select: { scenarioId: true } },
+            },
+        });
+
+        const runnableAssignments = assignments.filter(
+            (assignment): assignment is typeof assignment & { planId: string } => assignment.planId != null,
+        );
+        if (runnableAssignments.length === 0) {
+            throw new BadRequestError("No runnable tests found in this application's active suite.");
+        }
+
+        if (this.startGenerationBatch == null) {
+            throw new Error("Batch generation dispatcher is not configured");
+        }
+
+        const testPlans = await this.db.$transaction(async (tx) => {
+            const items: TestPlanItem[] = [];
+            for (const assignment of runnableAssignments) {
+                const run = await tx.testGeneration.create({
+                    data: {
+                        testPlanId: assignment.planId,
+                        snapshotId: activeSnapshotId,
+                        organizationId,
+                        status: "queued",
+                    },
+                    select: { id: true },
+                });
+                items.push({
+                    testGenerationId: run.id,
+                    scenarioId: assignment.plan?.scenarioId ?? undefined,
+                });
+            }
+            return items;
+        });
+
+        const generationIds = testPlans.map((item) => item.testGenerationId);
+        let workflowRef: WorkflowRef;
+        try {
+            workflowRef = await this.startGenerationBatch({
+                snapshotId: activeSnapshotId,
+                testPlans,
+                architecture: app.architecture,
+            });
+        } catch (error) {
+            this.logger.fatal("Failed to dispatch suite run batch", error, {
+                applicationId,
+                snapshotId: activeSnapshotId,
+                runIds: generationIds,
+            });
+            await this.db.testGeneration.updateMany({
+                where: { id: { in: generationIds } },
+                data: { status: "failed", reasoning: DISPATCH_FAILURE_REASONING },
+            });
+            throw error;
+        }
+
+        this.logger.info("Suite run batch dispatched", {
+            applicationId,
+            snapshotId: activeSnapshotId,
+            extra: { batchId: workflowRef.workflowId, count: generationIds.length },
+        });
+
+        return { batchId: workflowRef.workflowId, generationIds };
     }
 
     async updateSettings(id: string, organizationId: string, data: UpdateSettingsInput) {

@@ -35,7 +35,22 @@ export interface SetupState {
  * drift.
  */
 export async function computeSetupState(db: PrismaClient, applicationId: string, logger: Logger): Promise<SetupState> {
-    const [row, scenarios, testCase, setup, kbEvent, scenariosEvent, testEvent] = await Promise.all([
+    const [application, row, scenarios, testCase, setup, kbEvent, scenariosEvent, testEvent] = await Promise.all([
+        db.application.findUnique({
+            where: { id: applicationId },
+            select: {
+                githubRepositoryId: true,
+                mainBranch: {
+                    select: {
+                        deployment: {
+                            select: {
+                                webDeployment: { select: { url: true } },
+                            },
+                        },
+                    },
+                },
+            },
+        }),
         db.onboardingState.findUnique({
             where: { applicationId },
             select: { lastDiscoveredAt: true, lastDiscoveryId: true },
@@ -88,13 +103,23 @@ export async function computeSetupState(db: PrismaClient, applicationId: string,
     });
     const hasContent = scenarios.length > 0 && testCase != null;
 
+    const directUrl = application?.mainBranch?.deployment?.webDeployment?.url.trim() ?? "";
+    const isDirectUrlMode = application != null && application.githubRepositoryId == null && directUrl.length > 0;
     const completedTheRealFlow = sdkConfigured && dryRunPassed && artifactsUploaded;
     const arrivedWithContentAlready = protocolVersion === "1.0" && hasContent && !artifactsUploaded;
-    const setupComplete = completedTheRealFlow || arrivedWithContentAlready;
+    const setupComplete = isDirectUrlMode || completedTheRealFlow || arrivedWithContentAlready;
 
     logger.info("Computed onboarding setup state", {
         application: { applicationId },
-        extra: { protocolVersion, sdkConfigured, dryRunPassed, artifactsUploaded, hasContent, setupComplete },
+        extra: {
+            protocolVersion,
+            isDirectUrlMode,
+            sdkConfigured,
+            dryRunPassed,
+            artifactsUploaded,
+            hasContent,
+            setupComplete,
+        },
     });
 
     return { sdkConfigured, dryRunPassed, artifactsUploaded, hasContent, setupComplete };

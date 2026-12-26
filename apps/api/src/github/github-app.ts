@@ -7,15 +7,18 @@ import { PrismaEtagStore } from "./prisma-etag-store";
 type ApiEnv = typeof apiEnv;
 
 export function buildGitHubApp(env: ApiEnv): GitHubApp {
-    if (env.LOCAL_DEV) {
-        logger.info("LOCAL_DEV=true - using LocalDevGitHubApp (fake GitHub integration)");
+    if (env.LOCAL_DEV || env.GITHUB_APP_DISABLED) {
+        logger.info("GitHub App disabled - using LocalDevGitHubApp (fake GitHub integration)", {
+            localDev: env.LOCAL_DEV,
+            githubAppDisabled: env.GITHUB_APP_DISABLED,
+        });
         return new LocalDevGitHubApp();
     }
 
     const missing = getMissingGitHubCredentials(env);
     if (missing.length > 0) {
         throw new Error(
-            `Missing GitHub app credentials: ${missing.join(", ")}. Set them, or set LOCAL_DEV=true to use the fake app.`,
+            `Missing GitHub app credentials: ${missing.join(", ")}. Set them, or set LOCAL_DEV=true or GITHUB_APP_DISABLED=true to use the fake app.`,
         );
     }
 

@@ -9,6 +9,7 @@ const CreateApplicationMetadataSchema = z.object({
     architecture: z.nativeEnum(ApplicationArchitecture),
     url: z.string().url().optional(),
     file: z.string().min(1).optional(),
+    viewportPreset: z.enum(["desktop", "mobile"]).optional(),
     packageUrl: z.string().optional(),
     photo: z.string().min(1).optional(),
 });
@@ -98,6 +99,12 @@ export const applicationsRouter = router({
         const { id, ...data } = input;
         return services.applications.updateData(id, organizationId, data);
     }),
+
+    runSuite: writeProcedure
+        .input(z.object({ applicationId: z.string(), testCaseIds: z.array(z.string()).optional() }))
+        .mutation(({ ctx: { services, organizationId }, input }) =>
+            services.applications.runSuite(input.applicationId, organizationId, input.testCaseIds),
+        ),
 
     updateSettings: writeProcedure
         .input(UpdateSettingsSchema)

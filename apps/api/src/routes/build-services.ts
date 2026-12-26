@@ -174,7 +174,12 @@ export function buildServices({
     const githubService = new GitHubInstallationService(conn, githubApp);
     const repoReader = new RepoReader(conn, githubApp);
     const repoIntrospectionService = new RepoIntrospectionService(repoReader);
-    const applicationsService = new ApplicationsService(conn, encryptionHelper, env.FALLBACK_DEFAULT_BRANCH);
+    const applicationsService = new ApplicationsService(
+        conn,
+        encryptionHelper,
+        env.FALLBACK_DEFAULT_BRANCH,
+        startGenerationBatch,
+    );
     const analysisEvents = new AnalysisEventStore(conn);
     const previewkitTrigger = new PreviewkitTriggerService(
         conn,

@@ -18,6 +18,8 @@ export interface S3StorageConfig {
     secretAccessKey?: string;
     /** Custom endpoint URL, e.g. for MiniStack or MinIO. Enables path-style addressing. */
     endpoint?: string;
+    /** Browser-facing endpoint URL used only for presigning URLs when it differs from `endpoint`. */
+    publicEndpoint?: string;
 }
 
 export class ObjectNotFoundError extends Error {
@@ -36,6 +38,7 @@ function stripBucket(key: string, bucketName: string): string {
 
 export class S3Storage implements StorageProvider {
     private readonly s3: S3Client;
+    private readonly signingS3: S3Client;
 
     /** The bucket this provider writes to. Useful for callers that need to
      *  emit downstream commands (e.g. BuildKit's S3 cache args) referencing
@@ -65,6 +68,20 @@ export class S3Storage implements StorageProvider {
             clientConfig.forcePathStyle = true;
         }
         this.s3 = new S3Client(clientConfig);
+
+        if (this.config.publicEndpoint != null && this.config.publicEndpoint !== this.config.endpoint) {
+            const signingConfig: S3ClientConfig = {
+                region: this.config.region,
+                endpoint: this.config.publicEndpoint,
+                forcePathStyle: true,
+            };
+            if (accessKeyId != null && secretAccessKey != null) {
+                signingConfig.credentials = { accessKeyId, secretAccessKey };
+            }
+            this.signingS3 = new S3Client(signingConfig);
+        } else {
+            this.signingS3 = this.s3;
+        }
     }
 
     public static createFromEnv(bucket = env.S3_BUCKET): S3Storage {
@@ -73,6 +90,8 @@ export class S3Storage implements StorageProvider {
             region: env.S3_REGION,
             accessKeyId: env.S3_ACCESS_KEY_ID,
             secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+            endpoint: env.S3_ENDPOINT,
+            publicEndpoint: env.S3_PUBLIC_ENDPOINT,
         });
     }
 
@@ -148,7 +167,7 @@ export class S3Storage implements StorageProvider {
     }
 
     async getSignedUrl(urlOrKey: string, expiresInSeconds: number, responseContentType?: string): Promise<string> {
-        return await getSignedUrl(this.s3, this.getObjectCommand(urlOrKey, responseContentType), {
+        return await getSignedUrl(this.signingS3, this.getObjectCommand(urlOrKey, responseContentType), {
             expiresIn: expiresInSeconds,
         });
     }
