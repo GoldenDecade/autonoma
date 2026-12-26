@@ -21,6 +21,7 @@ import type { ModelMessage } from "ai";
 import type { CommandSpec } from "../../commands";
 import type { ExecutionResult } from "../agent";
 import type { AgentExecutionOutput } from "../agent/tools/command-tool";
+import { evaluateLocalExecutionOutcome } from "../local-dev/exit-code";
 import { env } from "./env";
 
 /**
@@ -80,13 +81,14 @@ export class ArtifactWriter {
     }
 
     /**
-     * Saves all execution artifacts: steps, screenshots, conversation, instruction, and optionally video.
+     * Saves all execution artifacts: steps, screenshots, conversation, instruction, result summary, and optionally video.
      */
     saveAll<TSpec extends CommandSpec>({
-        executionResult: { generatedSteps, conversation },
+        executionResult,
         instruction,
         videoPath,
     }: ArtifactSavingInputs<TSpec>): void {
+        const { generatedSteps, conversation } = executionResult;
         this.saveSteps(generatedSteps.map(({ executionOutput }) => executionOutput));
 
         for (const [
@@ -102,7 +104,35 @@ export class ArtifactWriter {
 
         this.saveInstruction(instruction);
 
+        this.saveResultSummary(executionResult);
+
         if (videoPath != null) this.saveVideo(videoPath);
+    }
+
+    /**
+     * Saves the structured result.json summary including deterministic verdict and exitCode.
+     */
+    saveResultSummary<TSpec extends CommandSpec>(executionResult: ExecutionResult<TSpec>): void {
+        try {
+            const outcome = evaluateLocalExecutionOutcome(executionResult);
+            const summary = {
+                success: executionResult.success,
+                finishReason: executionResult.finishReason,
+                verdict: outcome.verdict,
+                exitCode: outcome.exitCode,
+                reasoning: executionResult.reasoning ?? outcome.reason,
+                unverifiedClaimsBlocked: executionResult.unverifiedClaimsBlocked ?? false,
+                ...(executionResult.submissionVerification != null
+                    ? { submissionVerification: executionResult.submissionVerification }
+                    : {}),
+                ...(outcome.uniquenessGate != null ? { uniquenessGate: outcome.uniquenessGate } : {}),
+                generatedStepCount: executionResult.generatedSteps.length,
+                failedAttemptCount: executionResult.failedAttempts?.length ?? 0,
+            };
+            writeFileSync(path.join(this.runDir, "result.json"), JSON.stringify(summary, null, 2));
+        } catch (error) {
+            this.logger.error("Failed to save result.json", error);
+        }
     }
 
     /**

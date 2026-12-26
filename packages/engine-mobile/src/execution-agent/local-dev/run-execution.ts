@@ -1,6 +1,13 @@
 import "dotenv/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { CostCollector } from "@autonoma/ai";
-import { LocalRunner, createEngineModelRegistry, printCostSummary } from "@autonoma/engine";
+import {
+    LocalRunner,
+    createEngineModelRegistry,
+    evaluateLocalExecutionOutcome,
+    printCostSummary,
+} from "@autonoma/engine";
 import { setScreenshotConfig } from "@autonoma/image";
 import { logger as rootLogger } from "@autonoma/logger";
 import { type MobileApplicationData, type MobileContext, MobileInstaller } from "../../platform";
@@ -8,7 +15,7 @@ import { type MobileCommandSpec, createMobileAgentFactory } from "../mobile-agen
 
 const DEFAULT_RESOLUTION = { width: 1440, height: 2560 };
 
-async function main(testCasePath: string) {
+export async function main(testCasePath: string): Promise<0 | 1> {
     const logger = rootLogger.child({ name: "run-execution" });
 
     setScreenshotConfig({
@@ -31,7 +38,22 @@ async function main(testCasePath: string) {
             videoExtension: "mp4",
         });
 
-        await runner.runLocalExecution(testCasePath);
+        const executionResult = await runner.runLocalExecution(testCasePath);
+        const outcome = evaluateLocalExecutionOutcome(executionResult);
+
+        logger.info("Local execution outcome", {
+            verdict: outcome.verdict,
+            exitCode: outcome.exitCode,
+            success: executionResult.success,
+            finishReason: executionResult.finishReason,
+            reasoning: outcome.reason,
+        });
+
+        if (!outcome.passed) {
+            console.error(`Local execution ${outcome.verdict}: ${outcome.reason}`);
+        }
+
+        return outcome.exitCode;
     } finally {
         printCostSummary(costCollector);
         try {
@@ -42,15 +64,26 @@ async function main(testCasePath: string) {
     }
 }
 
-const args = process.argv.slice(2);
-if (args.length !== 1) {
-    console.error("Usage: tsx src/execution-agent/local-dev/run-execution.ts <test-case-file>");
-    process.exit(1);
-}
+const isDirectExecution =
+    process.argv[1] != null && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-// biome-ignore lint/style/noNonNullAssertion: Length === 1
-const testCasePath = args[0]!;
-main(testCasePath).catch((error) => {
-    console.error("Unhandled error:", error);
-    process.exit(1);
-});
+if (isDirectExecution) {
+    const args = process.argv.slice(2);
+    if (args.length !== 1) {
+        console.error("Usage: tsx src/execution-agent/local-dev/run-execution.ts <test-case-file>");
+        process.exit(1);
+    }
+
+    // biome-ignore lint/style/noNonNullAssertion: Length === 1
+    const testCasePath = args[0]!;
+    main(testCasePath)
+        .then((exitCode) => {
+            if (exitCode !== 0) {
+                process.exit(exitCode);
+            }
+        })
+        .catch((error) => {
+            console.error("Unhandled error:", error);
+            process.exit(1);
+        });
+}

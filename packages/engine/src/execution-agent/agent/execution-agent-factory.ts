@@ -17,7 +17,8 @@ type ExecutionAgentOptionalParams =
     | "systemPrompt"
     | "minTimeBetweenSteps"
     | "maxTimeBetweenSteps"
-    | "askUserHandler";
+    | "askUserHandler"
+    | "verifySubmission";
 
 /**
  * The configuration for the execution agent factory. These are the same as

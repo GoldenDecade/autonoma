@@ -1,6 +1,7 @@
 import type { Screenshot } from "@autonoma/image";
 import type { ModelMessage } from "ai";
 import type { CommandParams, CommandSpec } from "../../commands";
+import type { PrimarySubmissionVerificationResult } from "../verification";
 import type { AgentExecutionOutput } from "./tools/command-tool";
 
 export type StepMetadata = { screenshot: Screenshot } & Record<string, unknown>;
@@ -68,8 +69,17 @@ export type FailedStep<TSpec extends CommandSpec> = {
 export type StepAttempt<TSpec extends CommandSpec> = GeneratedStep<TSpec> | FailedStep<TSpec>;
 
 export interface ExecutionResult<TSpec extends CommandSpec> {
+    /** Original user instruction executed by the agent (used for deterministic post-run & replay gates) */
+    instruction?: string;
+
     /** The results of the steps that were executed */
     generatedSteps: GeneratedStep<TSpec>[];
+
+    /** Failed command attempts recorded during execution (e.g. failed assertions, driver errors) */
+    failedAttempts?: FailedStep<TSpec>[];
+
+    /** Deterministic primary-draft count & uniqueness verification result captured during execution */
+    submissionVerification?: PrimarySubmissionVerificationResult;
 
     /** The final state of the agent's memory (extracted variables) */
     memory: Record<string, string>;
@@ -82,6 +92,9 @@ export interface ExecutionResult<TSpec extends CommandSpec> {
 
     /** Reasoning provided by the model when finishing */
     reasoning?: string;
+
+    /** True when an unverified claim (such as claiming no duplicate submission without evidence) was blocked */
+    unverifiedClaimsBlocked?: boolean;
 
     /** The screenshot taken at the start of the final agent iteration - what the model saw when it decided to finish */
     finalScreenshot?: Screenshot;
