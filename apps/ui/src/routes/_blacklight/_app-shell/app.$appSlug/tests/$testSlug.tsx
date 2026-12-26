@@ -1,11 +1,13 @@
-import { Skeleton } from "@autonoma/blacklight";
+import { BrailleSpinner, Button, Skeleton } from "@autonoma/blacklight";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react/ClockCounterClockwise";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { formatDate } from "lib/format";
+import { useAPIMutation } from "lib/query/api-queries";
 import { ensureBranchSnapshotId } from "lib/query/branches.queries";
 import { ensureTestDetailData } from "lib/query/tests.queries";
 import { trpc } from "lib/trpc";
+import { Play } from "lucide-react";
 import { Suspense } from "react";
 import { useSelectedBranch } from "../-use-selected-branch";
 import { AppLink } from "../../-app-link";
@@ -51,6 +53,8 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 function TestDetailPanel({ slug }: { slug: string }) {
   const currentApp = useCurrentApplication();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const branch = useSelectedBranch();
   const snapshotId = branch.activeSnapshot.id;
 
@@ -58,15 +62,48 @@ function TestDetailPanel({ slug }: { slug: string }) {
     trpc.tests.detail.queryOptions({ applicationId: currentApp.id, slug, snapshotId }),
   );
 
+  const runTest = useAPIMutation({
+    ...trpc.applications.runSuite.mutationOptions({
+      onSuccess: (res) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.generations.list.queryKey({ applicationId: currentApp.id }),
+        });
+        const firstGenerationId = res.generationIds[0];
+        if (firstGenerationId != null) {
+          void navigate({
+            to: "/app/$appSlug/generations/$generationId",
+            params: { appSlug: currentApp.slug, generationId: firstGenerationId },
+          });
+          return;
+        }
+        void navigate({ to: "/app/$appSlug/runs", params: { appSlug: currentApp.slug } });
+      },
+    }),
+    successToast: { title: "Test run started" },
+    errorToast: { title: "Failed to start test run" },
+  });
+
   const changeStatus = useTestChanges().byTestId.get(test.id);
   const plan = test.prompt?.trim() ?? "";
 
   return (
     <div>
       <header className="border-b border-border-dim px-11 pb-7 pt-9">
-        <div className="flex flex-wrap items-center gap-3.5">
-          <h1 className="font-mono text-xl font-semibold tracking-tight text-text-primary">{test.name}</h1>
-          {changeStatus != null && <ChangeChip status={changeStatus} />}
+        <div className="flex flex-wrap items-center justify-between gap-3.5">
+          <div className="flex flex-wrap items-center gap-3.5">
+            <h1 className="font-mono text-xl font-semibold tracking-tight text-text-primary">{test.name}</h1>
+            {changeStatus != null && <ChangeChip status={changeStatus} />}
+          </div>
+          <Button
+            size="sm"
+            variant="accent"
+            className="gap-1.5 font-mono text-2xs"
+            disabled={runTest.isPending}
+            onClick={() => runTest.mutate({ applicationId: currentApp.id, testCaseIds: [test.id] })}
+          >
+            {runTest.isPending ? <BrailleSpinner animation="braille" size="sm" /> : <Play className="size-3.5" />}
+            {runTest.isPending ? "Starting..." : "Run"}
+          </Button>
         </div>
 
         {test.description != null && test.description.length > 0 && (

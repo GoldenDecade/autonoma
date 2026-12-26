@@ -17,7 +17,19 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/")({
     const page = toPageParam(search.prs);
     return page > 1 ? { prs: page } : {};
   },
-  beforeLoad: ({ params, search }) => {
+  beforeLoad: ({ context, params, search }) => {
+    const app = context.applications.find((a) => a.slug === params.appSlug);
+    const isUrlModeApp =
+      app != null && app.githubRepositoryId == null && app.mainBranch.deployment?.webDeployment?.url != null;
+
+    if (isUrlModeApp) {
+      throw redirect({
+        to: "/app/$appSlug/runs",
+        params,
+        replace: true,
+      });
+    }
+
     throw redirect({
       to: "/app/$appSlug/pull-requests",
       params,
