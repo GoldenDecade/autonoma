@@ -80,10 +80,10 @@ function MainBranchHeader() {
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-medium tracking-tight text-text-primary">
           <GitBranchIcon size={22} className="text-text-secondary" />
-          Main branch
+          主分支
         </h1>
         <p className="mt-1 font-mono text-xs text-text-secondary">
-          Health, checkpoints and open problems on your default branch
+          默认分支的健康状态、检查点与未解决问题
         </p>
       </div>
     </header>
@@ -141,8 +141,7 @@ function MainBranchContent() {
         <PrStatusPill status={prStatus} density="comfortable" />
         <ShaRange baseSha={latest.baseSha} headSha={latest.headSha} />
         <span className="ml-auto font-mono text-2xs text-text-secondary">
-          {snapshots.length} {snapshots.length === 1 ? "checkpoint" : "checkpoints"} ·{" "}
-          {formatRelativeTime(latest.createdAt)}
+          {snapshots.length} 个检查点 · {formatRelativeTime(latest.createdAt)}
         </span>
       </div>
 
@@ -183,7 +182,7 @@ function MainBranchPreviewSection() {
 function MainBranchPreviewSkeleton() {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold text-text-primary">Preview environment</h2>
+      <h2 className="text-sm font-semibold text-text-primary">预览环境</h2>
       <EnvironmentSummaryStripSkeleton />
       <div className="flex h-[32rem] flex-col">
         <PreviewEnvironmentExplorerSkeleton />
@@ -199,7 +198,7 @@ function MainBranchPreviewExplorer({ applicationId, environmentId }: { applicati
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold text-text-primary">Preview environment</h2>
+      <h2 className="text-sm font-semibold text-text-primary">预览环境</h2>
       <EnvironmentSummaryStrip applicationId={applicationId} environmentId={environmentId} summary={summary} />
       <div className="flex h-[32rem] flex-col">
         <PreviewEnvironmentExplorer
@@ -219,7 +218,7 @@ function LatestCheckpointTests({ snapshotId, totalTests }: { snapshotId: string;
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold text-text-primary">Latest checkpoint</h2>
+      <h2 className="text-sm font-semibold text-text-primary">最新检查点</h2>
       <CheckpointTestsRun
         executedTests={detail.executedTests}
         totalTests={totalTests}
@@ -234,7 +233,7 @@ function MainCheckpointRail({ snapshots }: { snapshots: Snapshot[] }) {
     <aside className="flex min-h-0 flex-col border border-border-dim bg-surface-base">
       <div className="border-b border-border-dim px-4 py-3">
         <h3 className="font-mono text-2xs font-semibold uppercase tracking-widest text-text-secondary">
-          Checkpoint history
+          检查点历史
         </h3>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-auto">
@@ -259,7 +258,7 @@ function MainCheckpointRow({ snapshot, isLatest }: { snapshot: Snapshot; isLates
         {snapshot.summary != null && <CheckpointSummaryPill summary={snapshot.summary} />}
         {isLatest && (
           <Badge variant="outline" className="font-mono uppercase tracking-wider text-text-secondary">
-            Latest
+            最新
           </Badge>
         )}
       </div>

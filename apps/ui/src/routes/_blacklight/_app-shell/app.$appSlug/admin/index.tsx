@@ -13,18 +13,18 @@ function AppAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-medium tracking-tight text-text-primary">App admin</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-text-primary">应用管理</h1>
         <p className="mt-1 font-mono text-xs text-text-secondary">
-          Internal tools for {app.name}. Temporary - will move into the regular UI as proper scoped views land.
+          {app.name} 的内部工具。临时入口，后续将迁移至常规界面对应视图。
         </p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <AdminCard
           to="/app/$appSlug/admin/generations"
-          icon={<LightningIcon size={18} className="text-text-tertiary" />}
-          title="Generations"
-          description="Every test generation for this app."
+          icon={<LightningIcon size={18} className="text-text-secondary" />}
+          title="生成记录"
+          description="查看此应用的全部测试生成记录。"
         />
       </div>
     </div>

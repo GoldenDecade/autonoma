@@ -45,7 +45,7 @@ export function RenameDialog({ open, onOpenChange, type, id, currentName }: Rena
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{type === "folder" ? "Rename folder" : "Rename test"}</DialogTitle>
+          <DialogTitle>{type === "folder" ? "重命名文件夹" : "重命名用例"}</DialogTitle>
         </DialogHeader>
         <form
           className="flex flex-col gap-4 px-6 py-4"
@@ -55,21 +55,21 @@ export function RenameDialog({ open, onOpenChange, type, id, currentName }: Rena
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="rename-name">Name</Label>
+            <Label htmlFor="rename-name">名称</Label>
             <Input
               id="rename-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Name"
+              placeholder="名称"
               autoFocus
             />
           </div>
           {error != null && <p className="text-sm text-status-critical">{error.message}</p>}
         </form>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button onClick={handleRename} disabled={isPending || name.trim().length === 0}>
-            {isPending ? "Renaming..." : "Rename"}
+            {isPending ? "重命名中..." : "重命名"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -25,12 +25,12 @@ export function VigilBody({ activity }: { activity: ApplicationActivity }) {
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-4xs font-semibold uppercase tracking-widest text-primary-ink">
-            Live · waiting for your first run
+            已就绪 · 等待首次运行
           </span>
-          <h3 className="text-base font-semibold text-text-primary">Nothing has run yet.</h3>
+          <h3 className="text-base font-semibold text-text-primary">尚未运行。</h3>
           <p className="max-w-xl text-sm leading-relaxed text-text-secondary">
-            The next pull request you open on {repository ?? "this repository"} starts a review.
-            {days >= AGE_NOTE_AFTER_DAYS && ` Nothing has run in ${days} days.`}
+            在 {repository ?? "此仓库"} 上新开拉取请求后将自动开始评审。
+            {days >= AGE_NOTE_AFTER_DAYS && ` 已连续 ${days} 天无运行记录。`}
           </p>
         </div>
 
@@ -41,11 +41,11 @@ export function VigilBody({ activity }: { activity: ApplicationActivity }) {
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button variant="outline" size="sm" render={<AppLink to="/app/$appSlug/tests" />}>
             <FlaskIcon size={14} />
-            Read your test suite
+            查看用例集
           </Button>
           <Button variant="outline" size="sm" render={<AppLink to="/app/$appSlug/settings/users" />}>
             <UsersThreeIcon size={14} />
-            Invite your team
+            邀请团队成员
           </Button>
         </div>
       </div>
@@ -59,7 +59,7 @@ export function VigilBody({ activity }: { activity: ApplicationActivity }) {
  */
 function caveatFor(previewMode: ApplicationActivity["previewMode"]): string {
   if (previewMode === "existing_deploys") {
-    return "Your pipeline reports the preview; Autonoma does not build one.";
+    return "预览环境由您的流水线上报，Autonoma 不负责构建。";
   }
-  return "Drafts are skipped unless your organization opts in.";
+  return "除非组织开启选项，否则默认跳过草稿拉取请求。";
 }

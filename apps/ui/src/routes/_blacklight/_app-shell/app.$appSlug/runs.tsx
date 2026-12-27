@@ -33,10 +33,10 @@ type StatusFilter = "all" | "passed" | "failed" | "running";
 type GenerationItem = ReturnType<typeof useGenerations>["data"][number];
 
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "passed", label: "Passed" },
-  { value: "failed", label: "Failed" },
-  { value: "running", label: "Running" },
+  { value: "all", label: "全部" },
+  { value: "passed", label: "通过" },
+  { value: "failed", label: "失败" },
+  { value: "running", label: "运行中" },
 ];
 
 const ACTIVE_STATUSES: ReadonlySet<GenerationItem["status"]> = new Set(["queued", "pending", "running"]);
@@ -61,10 +61,10 @@ function matchesStatusFilter(status: GenerationItem["status"], filter: StatusFil
 function formatDuration(durationMs: number | undefined): string {
   if (durationMs == null || durationMs < 0) return "-";
   const totalSeconds = Math.round(durationMs / 1000);
-  if (totalSeconds < 60) return `${totalSeconds}s`;
+  if (totalSeconds < 60) return `${totalSeconds}秒`;
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${minutes}m ${seconds}s`;
+  return `${minutes}分 ${seconds}秒`;
 }
 
 export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/runs")({
@@ -135,8 +135,8 @@ function RunsContent() {
         });
       },
     }),
-    successToast: { title: "Suite run started" },
-    errorToast: { title: "Failed to start suite run" },
+    successToast: { title: "已开始运行用例集" },
+    errorToast: { title: "启动用例集运行失败" },
   });
 
   const summary = summarizeRuns(generations);
@@ -151,7 +151,7 @@ function RunsContent() {
     {
       id: "name",
       accessorKey: "testName",
-      header: "Test",
+      header: "用例",
       size: 400,
       enableSorting: true,
       cell: ({ row }) => (
@@ -171,7 +171,7 @@ function RunsContent() {
     {
       id: "status",
       accessorKey: "status",
-      header: "Status",
+      header: "状态",
       size: 140,
       enableSorting: true,
       cell: ({ row }) => (
@@ -183,7 +183,7 @@ function RunsContent() {
     {
       id: "steps",
       accessorKey: "stepCount",
-      header: "Steps",
+      header: "步骤数",
       size: 90,
       enableSorting: true,
       cell: ({ row }) => (
@@ -193,7 +193,7 @@ function RunsContent() {
     {
       id: "durationMs",
       accessorKey: "durationMs",
-      header: "Duration",
+      header: "耗时",
       size: 100,
       enableSorting: true,
       cell: ({ row }) => (
@@ -205,7 +205,7 @@ function RunsContent() {
     {
       id: "createdAt",
       accessorKey: "createdAt",
-      header: "Created",
+      header: "创建时间",
       size: 170,
       enableSorting: true,
       cell: ({ row }) => (
@@ -225,25 +225,24 @@ function RunsContent() {
 
   const emptyMessage =
     generations.length === 0
-      ? "No runs yet. Trigger Run All or run an individual test from Tests."
-      : "No runs match your current filters.";
+      ? "暂无运行记录。可点击“全部运行”，或在“测试用例”中运行单个用例。"
+      : "没有符合当前筛选条件的运行记录。";
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-medium tracking-tight text-text-primary">Runs</h1>
+            <h1 className="text-2xl font-medium tracking-tight text-text-primary">运行记录</h1>
             {summary.active > 0 && (
               <Badge variant="status-running" className="gap-1.5 font-mono text-3xs uppercase tracking-wider">
                 <span className="size-1.5 animate-pulse rounded-full bg-current" />
-                Live polling
+                实时轮询中
               </Badge>
             )}
           </div>
           <p className="mt-1 font-mono text-xs text-text-secondary">
-            Visual quality execution history for {currentApp.name}. Click any row to inspect screenshots, overlays, and
-            video.
+            {currentApp.name} 的视觉质量执行历史。点击任意行可查看截图、叠加标注和录屏。
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -254,7 +253,7 @@ function RunsContent() {
             render={<AppLink to="/app/$appSlug/tests" />}
           >
             <FlaskConical className="size-3.5" />
-            Tests
+            测试用例
           </Button>
           <Button
             variant="accent"
@@ -264,7 +263,7 @@ function RunsContent() {
             onClick={() => runSuite.mutate({ applicationId: currentApp.id })}
           >
             {runSuite.isPending ? <BrailleSpinner animation="braille" size="sm" /> : <Play className="size-3.5" />}
-            {runSuite.isPending ? "Starting..." : "Run All"}
+            {runSuite.isPending ? "启动中..." : "全部运行"}
           </Button>
         </div>
       </header>
@@ -272,7 +271,7 @@ function RunsContent() {
       <div className="grid shrink-0 grid-cols-2 gap-4 lg:grid-cols-4">
         <MetricCard className="border border-border-dim bg-surface-raised p-4">
           <MetricLabel>
-            <span>Pass rate</span>
+            <span>通过率</span>
             <Activity className="size-3.5 text-text-secondary" />
           </MetricLabel>
           <MetricValue className="tabular-nums text-text-primary">
@@ -286,22 +285,22 @@ function RunsContent() {
             )}
           </MetricValue>
           <span className="font-mono text-2xs text-text-secondary">
-            {summary.completed > 0 ? `${summary.passed} of ${summary.completed} completed` : "No completed runs"}
+            {summary.completed > 0 ? `${summary.passed} / ${summary.completed} 已完成` : "暂无已完成的运行"}
           </span>
         </MetricCard>
 
         <MetricCard className="border border-border-dim bg-surface-raised p-4">
           <MetricLabel>
-            <span>Passed</span>
+            <span>通过</span>
             <CheckCircle2 className="size-3.5 text-status-success" />
           </MetricLabel>
           <MetricValue className="tabular-nums text-status-success">{summary.passed}</MetricValue>
-          <span className="font-mono text-2xs text-text-secondary">Verified green runs</span>
+          <span className="font-mono text-2xs text-text-secondary">已验证通过的运行</span>
         </MetricCard>
 
         <MetricCard className="border border-border-dim bg-surface-raised p-4">
           <MetricLabel>
-            <span>Failed</span>
+            <span>失败</span>
             <XCircle className={cn("size-3.5", summary.failed > 0 ? "text-status-critical" : "text-text-secondary")} />
           </MetricLabel>
           <MetricValue
@@ -309,17 +308,17 @@ function RunsContent() {
           >
             {summary.failed}
           </MetricValue>
-          <span className="font-mono text-2xs text-text-secondary">Runs needing review</span>
+          <span className="font-mono text-2xs text-text-secondary">需要复核的运行</span>
         </MetricCard>
 
         <MetricCard className="border border-border-dim bg-surface-raised p-4">
           <MetricLabel>
-            <span>Running / Queued</span>
+            <span>运行中 / 排队中</span>
             <Clock className="size-3.5 text-text-secondary" />
           </MetricLabel>
           <MetricValue className="tabular-nums text-text-primary">{summary.active}</MetricValue>
           <span className="truncate font-mono text-2xs text-text-secondary">
-            {summary.latestCreatedAt != null ? `Latest ${formatRelativeTime(summary.latestCreatedAt)}` : "No runs yet"}
+            {summary.latestCreatedAt != null ? `最近 ${formatRelativeTime(summary.latestCreatedAt)}` : "暂无运行记录"}
           </span>
         </MetricCard>
       </div>
@@ -327,9 +326,9 @@ function RunsContent() {
       <Panel className="min-h-0 flex-1">
         <PanelHeader className="flex flex-wrap items-center gap-3">
           <Activity className="size-3.5 text-text-secondary" />
-          <PanelTitle>Execution history</PanelTitle>
+          <PanelTitle>执行历史</PanelTitle>
 
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter runs by status">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="按状态筛选运行记录">
             {STATUS_FILTERS.map((filter) => {
               const isSelected = statusFilter === filter.value;
               const count = filterCount(summary, filter.value);
@@ -354,7 +353,7 @@ function RunsContent() {
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-secondary" />
             <Input
               type="search"
-              placeholder="Filter by test name..."
+              placeholder="按用例名称筛选..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-8 pl-8 text-sm"
@@ -407,7 +406,7 @@ function RunsPageSkeleton() {
       <Panel>
         <PanelHeader className="flex items-center gap-2">
           <Activity className="size-3.5 text-text-secondary" />
-          <PanelTitle>Execution history</PanelTitle>
+          <PanelTitle>执行历史</PanelTitle>
         </PanelHeader>
         <PanelBody className="p-4">
           <TableSkeleton rows={6} />

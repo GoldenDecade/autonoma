@@ -23,8 +23,8 @@ export function FolderActionsMenu({ onNewSubfolder, onRename, onMove, onDelete }
       <DropdownMenuTrigger>
         <button
           type="button"
-          className="shrink-0 rounded p-0.5 text-text-tertiary hover:bg-surface-base hover:text-text-secondary"
-          aria-label="Folder actions"
+          className="shrink-0 rounded p-0.5 text-text-secondary hover:bg-surface-base hover:text-text-primary"
+          aria-label="文件夹操作"
         >
           <DotsThreeIcon size={14} />
         </button>
@@ -32,19 +32,19 @@ export function FolderActionsMenu({ onNewSubfolder, onRename, onMove, onDelete }
       <DropdownMenuContent>
         <DropdownMenuItem onClick={onNewSubfolder}>
           <FolderPlusIcon size={14} className="mr-2" />
-          New subfolder
+          新建子文件夹
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onRename}>
           <PencilSimpleIcon size={14} className="mr-2" />
-          Rename
+          重命名
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onMove}>
           <FolderSimpleIcon size={14} className="mr-2" />
-          Move to...
+          移动到...
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onDelete} className="text-status-critical">
           <TrashIcon size={14} className="mr-2" />
-          Delete
+          删除
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

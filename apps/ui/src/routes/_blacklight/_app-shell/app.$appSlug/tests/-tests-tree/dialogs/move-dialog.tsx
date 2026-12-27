@@ -58,8 +58,8 @@ export function MoveDialog({ open, onOpenChange, folderId }: MoveDialogProps) {
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Move folder</DialogTitle>
-          <DialogDescription>Select a destination folder.</DialogDescription>
+          <DialogTitle>移动文件夹</DialogTitle>
+          <DialogDescription>请选择目标文件夹。</DialogDescription>
         </DialogHeader>
         <div className="px-6 py-2">
           <ScrollArea className="max-h-48">
@@ -72,7 +72,7 @@ export function MoveDialog({ open, onOpenChange, folderId }: MoveDialogProps) {
                   className={`w-full flex items-center gap-2 py-2 pr-3 text-left text-sm transition-colors hover:bg-surface-raised ${selectedId === opt.id ? "bg-surface-raised font-medium text-text-primary" : "text-text-secondary"}`}
                   style={{ paddingLeft: `${12 + opt.depth * 16}px` }}
                 >
-                  <FolderIcon size={16} className="shrink-0 text-text-tertiary" />
+                  <FolderIcon size={16} className="shrink-0 text-text-secondary" />
                   {opt.name}
                 </button>
               ))}
@@ -81,9 +81,9 @@ export function MoveDialog({ open, onOpenChange, folderId }: MoveDialogProps) {
           {moveFolder.error != null && <p className="mt-2 text-sm text-status-critical">{moveFolder.error.message}</p>}
         </div>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button onClick={handleMove} disabled={moveFolder.isPending}>
-            {moveFolder.isPending ? "Moving..." : "Move"}
+            {moveFolder.isPending ? "移动中..." : "移动"}
           </Button>
         </DialogFooter>
       </DialogContent>

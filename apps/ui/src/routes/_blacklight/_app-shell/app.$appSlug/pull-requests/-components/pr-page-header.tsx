@@ -87,7 +87,7 @@ function PRTopBar({
     <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border-dim bg-surface-void px-5">
       <Button variant="ghost" size="sm" render={<AppLink to="/app/$appSlug/pull-requests" />}>
         <ArrowLeftIcon size={14} />
-        Back
+        返回
       </Button>
 
       {showTitleSkeleton ? (
@@ -113,7 +113,7 @@ function PRTopBar({
         <a href={prUrl} target="_blank" rel="noopener noreferrer">
           <Button variant="outline" size="sm">
             <GitPullRequestIcon size={14} />
-            Open in GitHub
+            在 GitHub 中打开
             <ArrowSquareOutIcon size={12} />
           </Button>
         </a>
@@ -138,7 +138,7 @@ function FixIssuesButton({ branchId, prNumber }: { branchId: string; prNumber: n
       render={<AppLink to="/app/$appSlug/pull-requests/$prNumber/fix" params={{ prNumber }} />}
     >
       <RobotIcon size={14} weight="bold" />
-      Fix issues
+      修复问题
     </Button>
   );
 }
@@ -173,7 +173,7 @@ function RunAnalysisButton({ applicationId, prNumber }: { applicationId: string;
       ) : (
         <LightningIcon size={14} weight="fill" />
       )}
-      {runAnalysis.isPending ? "Starting..." : "Run analysis"}
+      {runAnalysis.isPending ? "启动中..." : "运行分析"}
     </Button>
   );
 }

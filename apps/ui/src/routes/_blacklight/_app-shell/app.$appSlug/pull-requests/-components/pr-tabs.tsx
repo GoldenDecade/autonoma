@@ -31,14 +31,14 @@ export function PRTabs({
           value="overview"
           render={<AppLink to="/app/$appSlug/pull-requests/$prNumber" params={{ prNumber }} />}
         >
-          Analysis
+          分析报告
         </TabsTrigger>
         {hasPreviewEnvironment && (
           <TabsTrigger
             value="preview"
             render={<AppLink to="/app/$appSlug/pull-requests/$prNumber/preview" params={{ prNumber }} />}
           >
-            Preview Environment
+            预览环境
           </TabsTrigger>
         )}
         {isAdmin && (
@@ -46,7 +46,7 @@ export function PRTabs({
             value="usage"
             render={<AppLink to="/app/$appSlug/pull-requests/$prNumber/usage" params={{ prNumber }} />}
           >
-            Usage
+            用量
           </TabsTrigger>
         )}
       </TabsList>

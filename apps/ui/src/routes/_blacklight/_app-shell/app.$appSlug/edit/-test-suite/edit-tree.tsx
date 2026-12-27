@@ -86,11 +86,11 @@ export function EditTreePanel({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tests..."
+            placeholder="搜索用例..."
             className="h-8 flex-1 text-sm"
           />
           {onOpenAddDialog != null && (
-            <Button variant="outline" size="sm" className="h-8 shrink-0 px-2" onClick={onOpenAddDialog}>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 px-2" aria-label="添加用例" onClick={onOpenAddDialog}>
               <PlusIcon size={16} />
             </Button>
           )}
@@ -102,12 +102,12 @@ export function EditTreePanel({
               icon={<FolderDashedIcon size={28} />}
               title={SURFACE_COPY.tests_tree.zero.title}
               description={SURFACE_COPY.tests_tree.zero.description}
-              action={onOpenAddDialog != null ? { label: "Add test", onClick: onOpenAddDialog } : undefined}
+              action={onOpenAddDialog != null ? { label: "添加用例", onClick: onOpenAddDialog } : undefined}
             />
           )}
           {filteredTree.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-text-secondary">
-              <p className="text-center text-sm">No results for &ldquo;{search.trim()}&rdquo;</p>
+              <p className="text-center text-sm">未找到与 &ldquo;{search.trim()}&rdquo; 匹配的结果</p>
             </div>
           )}
           {filteredTree.map((child) => (

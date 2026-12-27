@@ -30,7 +30,7 @@ export function CheckpointTestsRun({
   if (executedTests.length === 0) {
     return (
       <div className={cn("border border-border-dim bg-surface-void px-4 py-4 text-sm text-text-secondary", className)}>
-        {totalTests > 0 ? "No tests were run for this checkpoint" : "No tests are assigned to this checkpoint"}
+        {totalTests > 0 ? "此检查点未运行任何用例" : "此检查点未分配任何用例"}
       </div>
     );
   }
@@ -64,7 +64,7 @@ export function CheckpointTestsRun({
 
       {hiddenCount > 0 && (
         <div className="border border-border-dim bg-surface-void px-4 py-2 font-mono text-2xs text-text-secondary">
-          Showing {visibleTests.length} of {executedTests.length} tests run
+          已显示 {visibleTests.length} / {executedTests.length} 条运行用例
         </div>
       )}
     </div>
@@ -88,10 +88,10 @@ function ExecutedTestRow({ test }: { test: ExecutedTest }) {
 }
 
 const TEST_GROUPS: Array<{ label: string; outcomes: FinalOutcome[] }> = [
-  { label: "Failed", outcomes: ["failed"] },
-  { label: "Setup Failed", outcomes: ["setup_failed"] },
-  { label: "Running", outcomes: ["unresolved"] },
-  { label: "Passed", outcomes: ["passed"] },
+  { label: "失败", outcomes: ["failed"] },
+  { label: "环境准备失败", outcomes: ["setup_failed"] },
+  { label: "运行中", outcomes: ["unresolved"] },
+  { label: "已通过", outcomes: ["passed"] },
 ];
 
 const FINAL_OUTCOME_BADGE: Record<FinalOutcome, StatusBadgeVariant | "warn"> = {
@@ -102,16 +102,16 @@ const FINAL_OUTCOME_BADGE: Record<FinalOutcome, StatusBadgeVariant | "warn"> = {
 };
 
 const RUN_STATUS_LABEL: Record<RunStatus, string> = {
-  pending: "pending",
-  queued: "queued",
-  running: "running",
-  success: "passed",
-  failed: "failed",
+  pending: "等待中",
+  queued: "排队中",
+  running: "运行中",
+  success: "通过",
+  failed: "失败",
 };
 
 function finalOutcomeLabel(test: ExecutedTest): string {
-  if (test.finalOutcome === "passed") return "passed";
-  if (test.finalOutcome === "failed") return "failed";
-  if (test.finalOutcome === "setup_failed") return "setup failed";
+  if (test.finalOutcome === "passed") return "已通过";
+  if (test.finalOutcome === "failed") return "失败";
+  if (test.finalOutcome === "setup_failed") return "环境准备失败";
   return RUN_STATUS_LABEL[test.status];
 }

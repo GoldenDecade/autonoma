@@ -79,8 +79,8 @@ function TestDetailPanel({ slug }: { slug: string }) {
         void navigate({ to: "/app/$appSlug/runs", params: { appSlug: currentApp.slug } });
       },
     }),
-    successToast: { title: "Test run started" },
-    errorToast: { title: "Failed to start test run" },
+    successToast: { title: "已开始运行用例" },
+    errorToast: { title: "启动用例运行失败" },
   });
 
   const changeStatus = useTestChanges().byTestId.get(test.id);
@@ -102,7 +102,7 @@ function TestDetailPanel({ slug }: { slug: string }) {
             onClick={() => runTest.mutate({ applicationId: currentApp.id, testCaseIds: [test.id] })}
           >
             {runTest.isPending ? <BrailleSpinner animation="braille" size="sm" /> : <Play className="size-3.5" />}
-            {runTest.isPending ? "Starting..." : "Run"}
+            {runTest.isPending ? "启动中..." : "运行"}
           </Button>
         </div>
 
@@ -113,20 +113,20 @@ function TestDetailPanel({ slug }: { slug: string }) {
         <div className="mt-5 flex flex-wrap items-center gap-4 font-mono text-xs text-text-secondary">
           <span className="flex items-center gap-1.5">
             <ClockCounterClockwiseIcon size={13} />
-            Created {formatDate(test.createdAt)}
+            创建于 {formatDate(test.createdAt)}
           </span>
         </div>
       </header>
 
       <div className="px-11 pb-11 pt-8">
-        <SectionLabel>Plan</SectionLabel>
+        <SectionLabel>测试计划</SectionLabel>
         {plan.length > 0 ? (
           <pre className="overflow-x-auto whitespace-pre-wrap border border-border-dim bg-surface-void p-5 font-mono text-xs leading-relaxed text-text-primary">
             {plan}
           </pre>
         ) : (
           <p className="border border-dashed border-border-mid px-4 py-8 text-center text-sm text-text-secondary">
-            No plan text for this test.
+            该用例暂无测试计划内容。
           </p>
         )}
       </div>
@@ -138,7 +138,7 @@ function ChangeChip({ status }: { status: "added" | "modified" }) {
   return (
     <span className="flex items-center gap-1.5 border border-border-dim px-2 py-1 font-mono text-3xs uppercase tracking-wide text-text-secondary">
       <span className="size-1.5 shrink-0 bg-primary" />
-      {status === "added" ? "New on this branch" : "Modified on this branch"}
+      {status === "added" ? "当前分支新增" : "当前分支已修改"}
     </span>
   );
 }
@@ -157,15 +157,15 @@ function TestDetailSkeleton() {
 function NotFoundTest() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-      <p className="text-sm font-medium text-text-primary">Test not found</p>
+      <p className="text-sm font-medium text-text-primary">未找到用例</p>
       <p className="text-sm text-text-secondary">
-        This test may not exist on the selected branch, or the slug is incorrect.
+        该用例在所选分支中可能不存在，或路径标识有误。
       </p>
       <AppLink
         to="/app/$appSlug/tests"
         className="mt-2 font-mono text-2xs font-semibold uppercase tracking-widest text-text-primary transition-colors hover:underline"
       >
-        Back to tests
+        返回测试用例
       </AppLink>
     </div>
   );

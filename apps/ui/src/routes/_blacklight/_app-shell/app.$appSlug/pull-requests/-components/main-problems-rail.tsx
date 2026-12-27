@@ -28,13 +28,13 @@ interface RailHeaderCopy {
 function railHeaderCopy(header: RailHeader): RailHeaderCopy {
   if (header.kind === "checked") {
     return {
-      label: "Unresolved on main",
-      description: "Open problems the agent has flagged on your main branch, most severe first.",
+      label: "主分支未解决问题",
+      description: "智能体在主分支标记的未解决问题，按严重程度排序。",
       critical: true,
     };
   }
   if (header.kind === "never_run") {
-    return { label: "Main branch", critical: false };
+    return { label: "主分支", critical: false };
   }
   return { critical: false };
 }
@@ -83,7 +83,7 @@ function RailShell({ header, children }: { header: RailHeader; children: React.R
         to="/app/$appSlug/pull-requests/main"
         className="flex shrink-0 items-center justify-between border-t border-border-dim px-4 py-3.5 font-mono text-3xs uppercase tracking-widest text-text-secondary transition-colors hover:text-text-primary"
       >
-        Main branch
+        主分支
         <ArrowRightIcon size={11} weight="bold" />
       </AppLink>
     </aside>
@@ -136,7 +136,7 @@ function problemMeta(problem: MainOpenProblem): string {
   if (problem.occurrences > 0) parts.push(`×${problem.occurrences}`);
   if (problem.kind !== "bug") parts.push(problem.kind);
   parts.push(problem.severity);
-  parts.push(`last seen ${formatRelativeTime(problem.lastSeenAt)}`);
+  parts.push(`最近出现 ${formatRelativeTime(problem.lastSeenAt)}`);
   return parts.join(" · ");
 }
 

@@ -92,11 +92,11 @@ export function TestsTreePanel() {
           ref={inputRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search tests..."
+          placeholder="搜索用例..."
           className="h-8 flex-1 text-sm"
         />
         {isAdmin && (
-          <Button variant="outline" size="sm" className="h-8 shrink-0 px-2" onClick={() => openCreateFolder()}>
+          <Button variant="outline" size="sm" className="h-8 shrink-0 px-2" aria-label="新建文件夹" onClick={() => openCreateFolder()}>
             <FolderPlusIcon size={16} />
           </Button>
         )}
@@ -112,14 +112,14 @@ export function TestsTreePanel() {
             description={
               isAdmin
                 ? SURFACE_COPY.tests_tree.zero.description
-                : "The planner writes your suite by reading your codebase. Ask an organization admin to regenerate it."
+                : "规划器通过分析代码库生成用例集，请联系组织管理员重新生成。"
             }
-            action={isAdmin ? { label: "New folder", onClick: () => openCreateFolder() } : undefined}
+            action={isAdmin ? { label: "新建文件夹", onClick: () => openCreateFolder() } : undefined}
           />
         )}
         {hasNoResults && (
           <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-text-secondary">
-            <p className="text-center text-sm">No results for &ldquo;{search.trim()}&rdquo;</p>
+            <p className="text-center text-sm">未找到与 &ldquo;{search.trim()}&rdquo; 匹配的结果</p>
           </div>
         )}
         {filteredTree.map((child) => (
@@ -134,13 +134,13 @@ export function TestsTreePanel() {
         {!isSearching && changes.removed.length > 0 && (
           <div className="mt-2 border-t border-border-dim pt-2">
             <div className="px-4 py-1 font-mono text-3xs font-semibold uppercase tracking-widest text-text-secondary">
-              Removed on this branch
+              当前分支已删除
             </div>
             {changes.removed.map((t) => (
               <div
                 key={t.id}
                 className="flex items-center gap-1.5 py-1.5 pr-2 pl-7 text-sm text-status-critical"
-                title="Removed on this branch"
+                title="当前分支已删除"
               >
                 <MinusCircleIcon size={14} className="shrink-0" />
                 <span className="truncate line-through">{t.name}</span>

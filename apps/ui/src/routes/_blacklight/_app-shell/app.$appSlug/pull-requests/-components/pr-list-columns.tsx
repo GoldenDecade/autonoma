@@ -54,7 +54,7 @@ export function prListColumns({ hasPreviews, liveness }: PrListColumnsOptions): 
     {
       id: "prNumber",
       accessorKey: "prNumber",
-      header: "PR",
+      header: "编号",
       size: PR_NUMBER_WIDTH,
       enableSorting: true,
       cell: ({ row }) => <span className="font-mono text-sm text-text-secondary">#{row.original.prNumber}</span>,
@@ -62,14 +62,14 @@ export function prListColumns({ hasPreviews, liveness }: PrListColumnsOptions): 
     {
       id: "name",
       accessorKey: "branchName",
-      header: "Name",
+      header: "名称",
       size: NAME_WIDTH,
       enableSorting: false,
       cell: ({ row }) => <PRNameCell title={row.original.prTitle} branchName={row.original.branchName} />,
     },
     {
       id: "author",
-      header: "Author",
+      header: "作者",
       size: AUTHOR_WIDTH,
       enableSorting: false,
       cell: ({ row }) => <PRAuthorCell authorLogin={row.original.prAuthorLogin} />,
@@ -78,14 +78,14 @@ export function prListColumns({ hasPreviews, liveness }: PrListColumnsOptions): 
     // badge repeated twenty-five times saying what the tab above it already said.
     {
       id: "activity",
-      header: "Updated",
+      header: "更新时间",
       size: ACTIVITY_WIDTH,
       enableSorting: false,
       cell: ({ row }) => <PRActivityCell row={row.original} />,
     },
     {
       id: "health",
-      header: "Health",
+      header: "健康状态",
       size: HEALTH_WIDTH,
       enableSorting: false,
       cell: ({ row }) => <PrStatusPill status={row.original.prStatus} empty="dash" />,
@@ -98,7 +98,7 @@ export function prListColumns({ hasPreviews, liveness }: PrListColumnsOptions): 
     const beforeActivity = columns.findIndex((column) => column.id === "activity");
     columns.splice(beforeActivity, 0, {
       id: "preview",
-      header: "Preview",
+      header: "预览",
       size: PREVIEW_WIDTH,
       enableSorting: false,
       cell: ({ row }) => <PRPreviewCell previewUrl={row.original.previewUrl} liveness={liveness} />,

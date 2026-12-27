@@ -39,15 +39,21 @@ import type { PullRequestRow } from "./-components/pull-request-row";
 import { VigilBody } from "./-components/vigil-body";
 
 const PR_STATE_TABS: ReadonlyArray<{ value: PullRequestStateFilter; label: string }> = [
-  { value: "open", label: "Open" },
-  { value: "merged", label: "Merged" },
-  { value: "closed", label: "Closed" },
+  { value: "open", label: "开启中" },
+  { value: "merged", label: "已合并" },
+  { value: "closed", label: "已关闭" },
 ];
 
 const PR_STATE_TITLE: Record<PullRequestStateFilter, string> = {
-  open: "Open pull requests",
-  merged: "Merged pull requests",
-  closed: "Closed pull requests",
+  open: "开启中的拉取请求",
+  merged: "已合并的拉取请求",
+  closed: "已关闭的拉取请求",
+};
+
+const PR_EMPTY_TITLE: Record<PullRequestStateFilter, string> = {
+  open: "暂无开启中的拉取请求",
+  merged: "暂无已合并的拉取请求",
+  closed: "暂无已关闭的拉取请求",
 };
 
 function isPullRequestStateFilter(value: unknown): value is PullRequestStateFilter {
@@ -118,7 +124,7 @@ function PullRequestsError({ reset }: { reset: () => void }) {
           void navigate({ search: { state: value, page: undefined } });
         }}
       />
-      <RouteErrorState message="We couldn't load this application's pull requests." reset={reset} />
+      <RouteErrorState message="无法加载此应用的拉取请求。" reset={reset} />
     </PullRequestsFrame>
   );
 }
@@ -180,7 +186,7 @@ function PullRequestsContent({ state, page }: { state: PullRequestStateFilter; p
         <GitPullRequestIcon size={14} className="text-text-secondary" />
         <PanelTitle>{PR_STATE_TITLE[state]}</PanelTitle>
         <span className="ml-auto font-mono text-2xs text-text-secondary">
-          {branches.totalCount} total · most recently updated
+          共 {branches.totalCount} 条 · 按最近更新排序
         </span>
       </PanelHeader>
 
@@ -199,7 +205,7 @@ function PullRequestsContent({ state, page }: { state: PullRequestStateFilter; p
           <EmptyState
             className="border-0 bg-transparent"
             icon={<GitPullRequestIcon size={32} />}
-            title={`No ${state} pull requests`}
+            title={PR_EMPTY_TITLE[state]}
             description={PR_EMPTY_DESCRIPTION[state]}
           />
         ) : (
@@ -214,7 +220,7 @@ function PullRequestsContent({ state, page }: { state: PullRequestStateFilter; p
                 <AppLink
                   to="/app/$appSlug/pull-requests/$prNumber"
                   params={{ prNumber: String(row.prNumber) }}
-                  aria-label={`Pull request #${row.prNumber}`}
+                  aria-label={`拉取请求 #${row.prNumber}`}
                   className="absolute inset-0"
                 />
                 {children}
@@ -229,7 +235,7 @@ function PullRequestsContent({ state, page }: { state: PullRequestStateFilter; p
         pageCount={pageCount}
         // Replaces rather than pushes: paging is browsing one list, not a place worth a back-button stop each time.
         onPageChange={(next) => void navigate({ search: { ...search, page: next }, replace: true })}
-        label={`${rows.length} of ${branches.totalCount}`}
+        label={`${rows.length} / ${branches.totalCount}`}
       />
     </Panel>
   );
@@ -240,7 +246,7 @@ function ContentSkeleton() {
     <Panel className="min-h-0">
       <PanelHeader className="flex items-center gap-2">
         <GitPullRequestIcon size={14} className="text-text-secondary" />
-        <PanelTitle>Pull requests</PanelTitle>
+        <PanelTitle>拉取请求</PanelTitle>
       </PanelHeader>
       <PanelBody className="p-4">
         {/* The panel's own chrome is painted for real above; only the rows are unknown. */}
@@ -270,9 +276,9 @@ function PullRequestsHeader({ children }: { children?: ReactNode }) {
           application you are in, and repeating it here spent the largest text on screen on something stated
           two inches above it. The architecture stays, because this is the only place the product says it. */}
       <div>
-        <h1 className="text-2xl font-medium tracking-tight text-text-primary">Pull requests</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-text-primary">拉取请求</h1>
         <p className="mt-1 font-mono text-xs text-text-secondary">
-          {app.architecture.toLowerCase()} · every pull request Autonoma is tracking, one entry each
+          {app.architecture.toLowerCase()} · Autonoma 正在追踪的全部拉取请求
         </p>
       </div>
       {children}
@@ -351,7 +357,7 @@ function PullRequestsPage() {
         <IsolatedErrorBoundary
           fallback={(retry) => (
             <aside className="w-85 shrink-0 self-start">
-              <RouteErrorState message="We couldn't load what's unresolved on main." reset={retry} />
+              <RouteErrorState message="无法加载主分支上未解决的问题。" reset={retry} />
             </aside>
           )}
         >

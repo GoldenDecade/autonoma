@@ -10,6 +10,6 @@ import type { PullRequestRow } from "./pull-request-row";
  * than quietly presenting one as the other.
  */
 export function prActivityLabel(row: PullRequestRow): string {
-    if (row.prUpdatedAt != null) return `updated ${formatRelativeTime(row.prUpdatedAt)}`;
-    return `opened ${formatRelativeTime(row.createdAt)}`;
+    if (row.prUpdatedAt != null) return `更新于 ${formatRelativeTime(row.prUpdatedAt)}`;
+    return `创建于 ${formatRelativeTime(row.createdAt)}`;
 }

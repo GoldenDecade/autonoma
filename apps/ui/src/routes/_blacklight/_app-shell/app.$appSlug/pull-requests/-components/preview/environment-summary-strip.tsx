@@ -78,11 +78,11 @@ function PreviewSettingsLink() {
           global Settings link is on the same page - so the accessible name keeps the distinction. */}
       <AppLink
         to="/app/$appSlug/settings/previews"
-        aria-label="Preview settings"
+        aria-label="预览设置"
         className={cn(buttonVariants({ variant: "outline", size: "xs" }), "gap-1.5")}
       >
         <GearSixIcon size={13} />
-        Settings
+        设置
       </AppLink>
     </div>
   );
@@ -110,9 +110,9 @@ function DeploymentSummary({
   return (
     <div className="flex flex-1 flex-wrap items-center gap-3 px-4 py-3">
       <span className="size-1.5 shrink-0 bg-primary" />
-      <span className="font-mono text-2xs font-bold uppercase tracking-wider text-text-primary">Deployment</span>
+      <span className="font-mono text-2xs font-bold uppercase tracking-wider text-text-primary">部署</span>
       {current == null ? (
-        <span className="text-2xs text-text-secondary">No deployments yet.</span>
+        <span className="text-2xs text-text-secondary">暂无部署记录。</span>
       ) : (
         <DeploymentSummaryDetail deployment={current} livenessState={livenessState} />
       )}
@@ -127,13 +127,13 @@ function DeploymentSummary({
         onClick={() => setHistoryOpen(true)}
       >
         <ClockCounterClockwiseIcon size={13} />
-        History · {deployments.length}
+        历史 · {deployments.length}
       </Button>
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogBackdrop />
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Deployment history</DialogTitle>
+            <DialogTitle>部署历史</DialogTitle>
           </DialogHeader>
           <DialogBody className="max-h-96 divide-y divide-border-dim overflow-y-auto p-0">
             {deployments.map((deployment) => (
@@ -201,7 +201,7 @@ class DeploymentSummaryErrorBoundary extends Component<
     if (!this.state.hasError) return this.props.children;
     return (
       <div className="flex flex-1 items-center gap-3 px-4 py-3 text-sm text-text-secondary">
-        <span>Couldn't load deployment status.</span>
+        <span>无法加载部署状态。</span>
         <Button
           variant="outline"
           size="xs"
@@ -212,7 +212,7 @@ class DeploymentSummaryErrorBoundary extends Component<
           }}
         >
           <ArrowCounterClockwiseIcon size={12} />
-          Retry
+          重试
         </Button>
       </div>
     );

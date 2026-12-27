@@ -51,19 +51,18 @@ export function DeleteFolderDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete folder &quot;{folderName}&quot;?</DialogTitle>
+          <DialogTitle>删除文件夹 &quot;{folderName}&quot;？</DialogTitle>
           <DialogDescription>
-            This will delete {testCount} {testCount === 1 ? "test" : "tests"} and {subfolderCount}{" "}
-            {subfolderCount === 1 ? "subfolder" : "subfolders"}. This action cannot be undone.
+            此操作将删除 {testCount} 个用例和 {subfolderCount} 个子文件夹，且无法撤销。
           </DialogDescription>
         </DialogHeader>
         {deleteFolder.error != null && (
           <p className="px-6 text-sm text-status-critical">{deleteFolder.error.message}</p>
         )}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button variant="destructive" onClick={handleDelete} disabled={deleteFolder.isPending}>
-            {deleteFolder.isPending ? "Deleting..." : "Delete"}
+            {deleteFolder.isPending ? "删除中..." : "删除"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -100,16 +99,16 @@ export function DeleteTestDialog({ open, onOpenChange, testId, testName }: Delet
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete test &quot;{testName}&quot;?</DialogTitle>
+          <DialogTitle>删除用例 &quot;{testName}&quot;？</DialogTitle>
           <DialogDescription>
-            It stops running on <span className="font-mono">{branch.name}</span>. Its past runs and findings are kept.
+            该用例将停止在 <span className="font-mono">{branch.name}</span> 分支上运行，历史运行记录与问题发现仍会保留。
           </DialogDescription>
         </DialogHeader>
         {deleteTest.error != null && <p className="px-6 text-sm text-status-critical">{deleteTest.error.message}</p>}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button variant="destructive" onClick={handleDelete} disabled={deleteTest.isPending}>
-            {deleteTest.isPending ? "Deleting..." : "Delete"}
+            {deleteTest.isPending ? "删除中..." : "删除"}
           </Button>
         </DialogFooter>
       </DialogContent>

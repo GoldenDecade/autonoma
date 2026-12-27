@@ -25,10 +25,10 @@ function GenerationProgressPage() {
     return (
       <div className="flex flex-col gap-6">
         <BackHeader />
-        <div className="flex flex-col items-center justify-center gap-2 py-16 text-text-tertiary">
-          <p className="text-sm">No generation in progress</p>
+        <div className="flex flex-col items-center justify-center gap-2 py-16 text-text-secondary">
+          <p className="text-sm">暂无进行中的生成任务</p>
           <Button size="sm" variant="outline" render={<AppLink to="/app/$appSlug" />}>
-            Back to overview
+            返回概览
           </Button>
         </div>
       </div>
@@ -50,15 +50,15 @@ function BackHeader() {
         <Button
           variant="ghost"
           size="xs"
-          className="gap-1.5 text-text-tertiary"
+          className="gap-1.5 text-text-secondary"
           render={<AppLink to="/app/$appSlug" />}
         >
           <ArrowLeftIcon size={12} />
-          Back to overview
+          返回概览
         </Button>
       </div>
-      <h1 className="text-2xl font-medium tracking-tight text-text-primary">Generation Progress</h1>
-      <p className="mt-1 font-mono text-xs text-text-secondary">Track the progress of tests being generated</p>
+      <h1 className="text-2xl font-medium tracking-tight text-text-primary">生成进度</h1>
+      <p className="mt-1 font-mono text-xs text-text-secondary">追踪正在生成的测试用例进度</p>
     </header>
   );
 }
