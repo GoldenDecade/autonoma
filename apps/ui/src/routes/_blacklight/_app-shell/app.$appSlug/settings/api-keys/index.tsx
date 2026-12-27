@@ -5,7 +5,7 @@ import { OrgScopeNote } from "../-org-scope-note";
 import { SettingsScroll } from "../-settings-scroll";
 
 export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/settings/api-keys/")({
-  errorComponent: ({ reset }) => <RouteErrorState message="We couldn't load your API keys." reset={reset} />,
+  errorComponent: ({ reset }) => <RouteErrorState message="无法加载 API 密钥。" reset={reset} />,
   component: ApiKeysPage,
 });
 
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/setti
 function ApiKeysPage() {
   return (
     <SettingsScroll className="flex flex-col gap-4">
-      <OrgScopeNote>API keys authenticate the Autonoma CLI and API.</OrgScopeNote>
+      <OrgScopeNote>API 密钥用于验证 Autonoma CLI 和 API。</OrgScopeNote>
       <ApiKeysPanel />
     </SettingsScroll>
   );

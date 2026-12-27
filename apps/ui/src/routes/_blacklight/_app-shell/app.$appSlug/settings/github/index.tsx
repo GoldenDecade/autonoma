@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/setti
     manageUrl: manageUrlSchema,
   }),
   errorComponent: ({ reset }) => (
-    <RouteErrorState message="We couldn't load your GitHub App installation." reset={reset} />
+    <RouteErrorState message="无法加载 GitHub App 安装信息。" reset={reset} />
   ),
   component: GitHubSettingsPage,
 });
@@ -40,7 +40,7 @@ function GitHubSettingsPage() {
 
   return (
     <SettingsScroll className="flex flex-col gap-4">
-      <OrgScopeNote>The GitHub App is installed once.</OrgScopeNote>
+      <OrgScopeNote>GitHub App 只需安装一次。</OrgScopeNote>
       {error != null && (
         <InstallFailureBanner error={error} account={account} attempted={attempted} manageUrl={manageUrl} />
       )}
@@ -88,11 +88,11 @@ function NotConnectedPanel() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>GitHub integration</PanelTitle>
+        <PanelTitle>GitHub 集成</PanelTitle>
       </PanelHeader>
       <PanelBody className="space-y-4">
         <p className="text-xs text-text-secondary">
-          Connect a GitHub App so Autonoma can read pull requests and post its review back onto them.
+          连接 GitHub App，以便 Autonoma 读取拉取请求并回写评审结果。
         </p>
         <Button
           variant="accent"
@@ -103,7 +103,7 @@ function NotConnectedPanel() {
           disabled={data.installUrl == null}
         >
           <GithubLogoIcon size={16} weight="bold" />
-          Install GitHub App
+          安装 GitHub App
         </Button>
       </PanelBody>
     </Panel>
@@ -139,10 +139,10 @@ function InstallationPanel({
             <GithubLogoIcon size={20} weight="duotone" className="text-text-secondary" />
             <div>
               <p className="text-sm font-medium text-text-primary">{accountLogin}</p>
-              <p className="font-mono text-2xs text-text-secondary">GitHub App installation</p>
+              <p className="font-mono text-2xs text-text-secondary">GitHub App 安装</p>
             </div>
           </div>
-          <Badge variant={status === "active" ? "success" : "destructive"}>{status}</Badge>
+          <Badge variant={status === "active" ? "success" : "destructive"}>{status === "active" ? "正常" : status}</Badge>
         </div>
 
         {limitNote != null && <p className="text-xs text-text-secondary">{limitNote}</p>}
@@ -152,9 +152,7 @@ function InstallationPanel({
         {confirming ? (
           <div className="flex items-center gap-3">
             <p className="text-xs text-status-critical">
-              This disconnects the GitHub App from your whole organization and unlinks every repository from all
-              applications. To change just one application's repository, use that application's General settings. Are
-              you sure?
+              此操作将断开当前组织与 GitHub App 的连接，并解除所有应用与仓库的关联。若只需更换单个应用的仓库，请前往该应用的“常规”设置。确定要继续吗？
             </p>
             <Button
               variant="destructive"
@@ -162,10 +160,10 @@ function InstallationPanel({
               onClick={() => disconnect.mutate(undefined, { onSuccess: () => setConfirming(false) })}
               disabled={disconnect.isPending}
             >
-              {disconnect.isPending ? "Disconnecting..." : "Confirm"}
+              {disconnect.isPending ? "正在断开..." : "确认"}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
-              Cancel
+              取消
             </Button>
           </div>
         ) : (
@@ -178,12 +176,12 @@ function InstallationPanel({
                 className="inline-flex items-center gap-2 rounded px-3 py-1.5 text-xs text-text-secondary transition-colors hover:bg-surface-raised hover:text-text-primary"
               >
                 <ArrowSquareOutIcon size={14} />
-                Manage on GitHub
+                在 GitHub 上管理
               </a>
             )}
             <Button variant="ghost" size="sm" className="gap-2 text-text-secondary" onClick={() => setConfirming(true)}>
               <LinkBreakIcon size={14} />
-              Disconnect
+              断开连接
             </Button>
           </div>
         )}

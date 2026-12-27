@@ -68,9 +68,8 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/setti
     return ensureScenariosData(context.queryClient, app.id);
   },
   errorComponent: ({ reset }) => (
-    <RouteErrorState message="We couldn't load your scenarios." reset={reset}>
-      This reads what Autonoma already discovered, not your endpoint - the endpoint itself is only called when you
-      discover.
+    <RouteErrorState message="无法加载测试场景。" reset={reset}>
+      此处显示的是 Autonoma 已发现的记录，而非实时调用你的端点；仅在执行“发现”操作时才会访问该端点。
     </RouteErrorState>
   ),
   pendingComponent: ScenariosPending,
@@ -88,11 +87,11 @@ function formatRelativeTime(date: Date): string {
   const diffMinutes = Math.floor(diffSeconds / 60);
   const diffHours = Math.floor(diffMinutes / 60);
   const diffDays = Math.floor(diffHours / 24);
-  if (diffSeconds < 60) return "just now";
-  if (diffMinutes < 60) return `${diffMinutes}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 30) return `${diffDays}d ago`;
-  return date.toLocaleDateString("en-US", {
+  if (diffSeconds < 60) return "刚刚";
+  if (diffMinutes < 60) return `${diffMinutes} 分钟前`;
+  if (diffHours < 24) return `${diffHours} 小时前`;
+  if (diffDays < 30) return `${diffDays} 天前`;
+  return date.toLocaleDateString("zh-CN", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -155,7 +154,7 @@ function ConfigureWebhookDialog({
         });
       },
     }),
-    successToast: { title: "Webhook configured" },
+    successToast: { title: "Webhook 已配置" },
   });
 
   function handleSubmit(e: React.FormEvent) {
@@ -183,8 +182,8 @@ function ConfigureWebhookDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Configure webhook</DialogTitle>
-          <DialogDescription>Enter the webhook URL for your scenario endpoint.</DialogDescription>
+          <DialogTitle>配置 Webhook</DialogTitle>
+          <DialogDescription>请输入测试场景端点的 Webhook URL。</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <DialogBody className="flex flex-col gap-4">
@@ -211,13 +210,13 @@ function ConfigureWebhookDialog({
                   size={12}
                   className={cn("transition-transform", showAdvanced ? "rotate-0" : "-rotate-90")}
                 />
-                Advanced
+                高级
               </button>
 
               {showAdvanced && (
                 <div className="mt-3 space-y-3">
                   <label className="font-mono text-2xs uppercase tracking-widest text-text-secondary">
-                    Custom Headers
+                    自定义请求头
                   </label>
                   {customHeaders.map((header, index) => (
                     <div key={index} className="flex items-center gap-2">
@@ -229,7 +228,7 @@ function ConfigureWebhookDialog({
                           next[index] = { ...header, key: e.target.value };
                           setCustomHeaders(next);
                         }}
-                        placeholder="Header name"
+                        placeholder="请求头名称"
                         className="flex-1"
                       />
                       <Input
@@ -240,7 +239,7 @@ function ConfigureWebhookDialog({
                           next[index] = { ...header, value: e.target.value };
                           setCustomHeaders(next);
                         }}
-                        placeholder="Value"
+                        placeholder="值"
                         className="flex-1"
                       />
                       <button
@@ -258,16 +257,16 @@ function ConfigureWebhookDialog({
                     className="flex items-center gap-1.5 font-mono text-2xs text-text-secondary transition-colors hover:text-primary-ink"
                   >
                     <PlusIcon size={12} />
-                    Add header
+                    添加请求头
                   </button>
                 </div>
               )}
             </div>
           </DialogBody>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
             <Button type="submit" disabled={configureWebhook.isPending}>
-              {configureWebhook.isPending ? "Saving..." : "Save"}
+              {configureWebhook.isPending ? "保存中..." : "保存"}
             </Button>
           </DialogFooter>
         </form>
@@ -309,7 +308,7 @@ function RemoveWebhookDialog({
         });
       },
     }),
-    successToast: { title: "Webhook removed" },
+    successToast: { title: "Webhook 已移除" },
   });
 
   function handleConfirm() {
@@ -328,16 +327,15 @@ function RemoveWebhookDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove webhook</DialogTitle>
+          <DialogTitle>移除 Webhook</DialogTitle>
           <DialogDescription>
-            This will remove the webhook configuration and delete all discovered scenarios. This action cannot be
-            undone.
+            此操作将移除 Webhook 配置并删除所有已发现的测试场景，且无法撤销。
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button variant="destructive" onClick={handleConfirm} disabled={removeWebhook.isPending}>
-            {removeWebhook.isPending ? "Removing..." : "Remove"}
+            {removeWebhook.isPending ? "移除中..." : "移除"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -382,7 +380,7 @@ function SdkEndpointPanel({
         });
       },
     }),
-    successToast: { title: "Scenarios discovered" },
+    successToast: { title: "测试场景已发现" },
   });
 
   function handleDiscover() {
@@ -392,12 +390,11 @@ function SdkEndpointPanel({
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>SDK endpoint</PanelTitle>
+        <PanelTitle>SDK 端点</PanelTitle>
       </PanelHeader>
       <PanelBody className="space-y-4">
         <p className="text-xs text-text-secondary">
-          The endpoint Autonoma calls to provision and tear down test data. Discovering asks it which scenarios it
-          supports; everything below comes back from this URL.
+          Autonoma 调用该端点以准备和清理测试数据。执行“发现”会询问其支持的测试场景，下方所有内容均来自此 URL。
         </p>
 
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-dim bg-surface-base px-4 py-3">
@@ -410,15 +407,15 @@ function SdkEndpointPanel({
               ) : (
                 <MagnifyingGlassIcon size={14} />
               )}
-              Discover
+              发现
             </Button>
             <Button variant="outline" size="sm" onClick={onConfigure}>
               <ArrowsClockwiseIcon size={14} />
-              Configure
+              配置
             </Button>
             <Button variant="outline" size="sm" onClick={onRemove}>
               <TrashIcon size={14} />
-              Remove
+              移除
             </Button>
           </div>
         </div>
@@ -472,7 +469,7 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
         });
       },
     }),
-    successToast: { title: "Recipe updated" },
+    successToast: { title: "配方已更新" },
   });
 
   if (!isAdmin) return null;
@@ -488,7 +485,7 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
     try {
       JSON.parse(editValue);
     } catch {
-      setJsonError("Invalid JSON syntax");
+      setJsonError("JSON 语法无效");
       return;
     }
     setJsonError(undefined);
@@ -518,7 +515,7 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
-        <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">Recipe</span>
+        <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">配方</span>
         <Skeleton className="h-32 w-full" />
       </div>
     );
@@ -527,8 +524,8 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
   if (data?.fixtureJson == null) {
     return (
       <div className="flex flex-col gap-3">
-        <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">Recipe</span>
-        <p className="font-mono text-2xs text-text-secondary">No recipe available.</p>
+        <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">配方</span>
+        <p className="font-mono text-2xs text-text-secondary">暂无配方。</p>
       </div>
     );
   }
@@ -537,7 +534,7 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">
-          Admin Recipe Debug
+          管理员配方调试
         </span>
         {!isEditing && (
           <Button variant="ghost" size="icon-xs" onClick={handleEdit}>
@@ -548,31 +545,31 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
 
       <div className="flex flex-col divide-y divide-border-dim border border-border-dim">
         <div className="flex items-center justify-between gap-4 px-3 py-2.5">
-          <span className="font-mono text-2xs text-text-secondary">Active recipe</span>
+          <span className="font-mono text-2xs text-text-secondary">当前生效配方</span>
           <span className="font-mono text-2xs text-text-secondary">
             {formatShortId(data.activeRecipeVersion?.id)} / {formatShortId(data.activeRecipeVersion?.snapshotId)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 px-3 py-2.5">
-          <span className="font-mono text-2xs text-text-secondary">Main snapshots</span>
+          <span className="font-mono text-2xs text-text-secondary">主分支快照</span>
           <span className="font-mono text-2xs text-text-secondary">
-            active {formatShortId(data.mainBranch.activeSnapshotId)} / pending{" "}
+            生效中 {formatShortId(data.mainBranch.activeSnapshotId)} / 待发布{" "}
             {formatShortId(data.mainBranch.pendingSnapshotId)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 px-3 py-2.5">
-          <span className="font-mono text-2xs text-text-secondary">Pending recipe row</span>
+          <span className="font-mono text-2xs text-text-secondary">待发布配方记录</span>
           <span className="font-mono text-2xs text-text-secondary">
             {data.mainBranch.pendingSnapshotId == null
-              ? "No pending snapshot"
+              ? "无待发布快照"
               : data.pendingRecipeVersionExists
-                ? "Exists"
-                : "Will be created on save"}
+                ? "已存在"
+                : "保存时自动创建"}
           </span>
         </div>
         {data.activeRecipeVersion?.updatedAt != null && (
           <div className="flex items-center justify-between gap-4 px-3 py-2.5">
-            <span className="font-mono text-2xs text-text-secondary">Last updated</span>
+            <span className="font-mono text-2xs text-text-secondary">最后更新</span>
             <span className="font-mono text-2xs text-text-secondary">
               {formatRelativeTime(new Date(data.activeRecipeVersion.updatedAt))}
             </span>
@@ -582,7 +579,7 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
 
       {lastUpdate != null && (
         <div className="flex flex-col gap-1.5 border border-border-dim px-3 py-2.5">
-          <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">Last Save</span>
+          <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">上次保存</span>
           {lastUpdate.updatedRecipeVersions.map((version) => (
             <div key={`${version.target}-${version.id}`} className="flex items-center justify-between gap-3">
               {/* `main-active` is the target a test run actually reads, so it is the one worth highlighting. */}
@@ -615,10 +612,10 @@ function ScenarioRecipeEditor({ scenarioId, applicationId }: { scenarioId: strin
           )}
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={handleSave} disabled={updateRecipe.isPending}>
-              {updateRecipe.isPending ? "Saving..." : "Save"}
+              {updateRecipe.isPending ? "保存中..." : "保存"}
             </Button>
             <Button variant="outline" size="sm" onClick={handleCancel} disabled={updateRecipe.isPending}>
-              Cancel
+              取消
             </Button>
           </div>
         </div>
@@ -653,12 +650,12 @@ function ScenarioDrawer({
         <div className="flex shrink-0 items-start justify-between gap-4 px-6 py-5">
           <div className="flex flex-col gap-1">
             <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">
-              Scenario
+              测试场景
             </span>
             <h2 className="font-sans text-base font-semibold text-text-primary">{scenario.name}</h2>
             {scenario.isDisabled === true && (
               <Badge variant="secondary" className="w-fit">
-                Disabled
+                已禁用
               </Badge>
             )}
           </div>
@@ -674,7 +671,7 @@ function ScenarioDrawer({
             {scenario.description != null && (
               <div className="flex flex-col gap-1.5">
                 <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">
-                  Description
+                  描述
                 </span>
                 <p className="font-sans text-sm leading-relaxed text-text-secondary">{scenario.description}</p>
               </div>
@@ -682,14 +679,14 @@ function ScenarioDrawer({
 
             <div className="flex flex-col gap-3">
               <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">
-                Details
+                详情
               </span>
               <div className="flex flex-col divide-y divide-border-dim border border-border-dim">
                 {scenario.lastSeenFingerprint != null && (
                   <div className="flex items-center justify-between gap-4 px-3 py-2.5">
                     <div className="flex items-center gap-2">
                       <FingerprintIcon size={13} className="shrink-0 text-text-secondary" />
-                      <span className="font-mono text-2xs text-text-secondary">Fingerprint</span>
+                      <span className="font-mono text-2xs text-text-secondary">指纹</span>
                     </div>
                     <span className="font-mono text-2xs text-text-primary">{scenario.lastSeenFingerprint}</span>
                   </div>
@@ -698,7 +695,7 @@ function ScenarioDrawer({
                   <div className="flex items-center justify-between gap-4 px-3 py-2.5">
                     <div className="flex items-center gap-2">
                       <ClockIcon size={13} className="shrink-0 text-text-secondary" />
-                      <span className="font-mono text-2xs text-text-secondary">Last discovered</span>
+                      <span className="font-mono text-2xs text-text-secondary">最近发现</span>
                     </div>
                     <span className="font-mono text-2xs text-text-secondary">
                       {formatRelativeTime(new Date(scenario.lastDiscoveredAt))}
@@ -709,7 +706,7 @@ function ScenarioDrawer({
                   <div className="flex items-center justify-between gap-4 px-3 py-2.5">
                     <div className="flex items-center gap-2">
                       <ClockIcon size={13} className="shrink-0 text-text-secondary" />
-                      <span className="font-mono text-2xs text-text-secondary">Fingerprint changed</span>
+                      <span className="font-mono text-2xs text-text-secondary">指纹变更</span>
                     </div>
                     <span className="font-mono text-2xs text-text-secondary">
                       {formatRelativeTime(new Date(scenario.fingerprintChangedAt))}
@@ -720,7 +717,7 @@ function ScenarioDrawer({
                   <div className="flex items-center justify-between gap-4 px-3 py-2.5">
                     <div className="flex items-center gap-2">
                       <ClockIcon size={13} className="shrink-0 text-text-secondary" />
-                      <span className="font-mono text-2xs text-text-secondary">Created</span>
+                      <span className="font-mono text-2xs text-text-secondary">创建时间</span>
                     </div>
                     <span className="font-mono text-2xs text-text-secondary">
                       {formatRelativeTime(new Date(scenario.createdAt))}
@@ -732,7 +729,7 @@ function ScenarioDrawer({
 
             <div className="flex flex-col gap-3">
               <span className="font-mono text-3xs font-medium uppercase tracking-wider text-text-secondary">
-                Instances
+                实例
               </span>
               <Suspense fallback={<InstancesDrawerSkeleton />}>
                 <ScenarioInstancesList scenarioId={scenario.id} />
@@ -784,7 +781,7 @@ function ScenarioRow({ scenario, applicationId }: { scenario: ScenarioData; appl
     // A throw means the run never reached the SDK (most often a recipe that would not
     // resolve), so there is no instance and no preview log to read afterwards.
     onError: (error) => setOutcome({ success: false, error: formatDryRunError(error) }),
-    errorToast: { title: "Dry run failed" },
+    errorToast: { title: "试运行失败" },
   });
 
   function handleDryRun(e: React.MouseEvent) {
@@ -834,7 +831,7 @@ function ScenarioRow({ scenario, applicationId }: { scenario: ScenarioData; appl
         <td className="px-4 py-3">
           <Button variant="outline" size="sm" onClick={handleDryRun} disabled={dryRun.isPending}>
             {dryRun.isPending ? <BrailleSpinner animation="braille" size="sm" /> : <FlaskIcon size={14} />}
-            Try it
+            试运行
           </Button>
         </td>
       </tr>
@@ -880,9 +877,9 @@ function ScenariosTable({ applicationId }: { applicationId: string }) {
       <table className="w-full min-w-100 table-fixed text-sm">
         <thead className="sticky top-0 z-10 border-b border-border-dim bg-surface-base">
           <tr>
-            <th className={`${TH} w-4/12`}>Scenario</th>
-            <th className={`${TH} w-3/12`}>Fingerprint</th>
-            <th className={`${TH} w-3/12`}>Last discovered</th>
+            <th className={`${TH} w-4/12`}>测试场景</th>
+            <th className={`${TH} w-3/12`}>指纹</th>
+            <th className={`${TH} w-3/12`}>最近发现</th>
             <th className={`${TH} w-2/12`} />
           </tr>
         </thead>
@@ -917,8 +914,8 @@ function WebhookCallsTable({ applicationId }: { applicationId: string }) {
       <ZeroState
         variant="bare"
         icon={<GlobeIcon size={28} />}
-        title="No calls yet."
-        description="Every call Autonoma makes to your endpoint is logged here, with the response it got back."
+        title="暂无调用记录。"
+        description="Autonoma 向你的端点发起的每次调用及其响应结果都会记录在此处。"
       />
     );
   }
@@ -928,12 +925,12 @@ function WebhookCallsTable({ applicationId }: { applicationId: string }) {
       <table className="w-full min-w-100 table-fixed text-sm">
         <thead className="sticky top-0 z-10 border-b border-border-dim bg-surface-base">
           <tr>
-            <th className={`${TH} w-2/12`}>Action</th>
-            <th className={`${TH} w-1/12`}>Status</th>
-            <th className={`${TH} w-1/12`}>Duration</th>
-            <th className={`${TH} w-4/12`}>Body</th>
-            <th className={`${TH} w-2/12`}>Error</th>
-            <th className={`${TH} w-2/12`}>Time</th>
+            <th className={`${TH} w-2/12`}>操作</th>
+            <th className={`${TH} w-1/12`}>状态</th>
+            <th className={`${TH} w-1/12`}>耗时</th>
+            <th className={`${TH} w-4/12`}>响应体</th>
+            <th className={`${TH} w-2/12`}>错误</th>
+            <th className={`${TH} w-2/12`}>时间</th>
           </tr>
         </thead>
         <tbody>
@@ -1008,7 +1005,7 @@ function ScenariosPending() {
     <div className="flex flex-col gap-6">
       <Panel>
         <PanelHeader>
-          <PanelTitle>SDK endpoint</PanelTitle>
+          <PanelTitle>SDK 端点</PanelTitle>
         </PanelHeader>
         <PanelBody className="space-y-4">
           <Skeleton className="h-8 w-full max-w-xl" />
@@ -1064,11 +1061,11 @@ function WebhookConfiguredContent({
         <TabsList>
           <TabsTrigger value="scenarios">
             <BroadcastIcon size={14} />
-            Scenarios
+            测试场景
           </TabsTrigger>
           <TabsTrigger value="webhook-calls">
             <WebhooksLogoIcon size={14} />
-            Webhook calls
+            Webhook 调用
           </TabsTrigger>
         </TabsList>
 
@@ -1076,7 +1073,7 @@ function WebhookConfiguredContent({
           <Panel>
             <PanelHeader className="flex items-center gap-2">
               <BroadcastIcon size={14} className="text-text-secondary" />
-              <PanelTitle>Discovered scenarios</PanelTitle>
+              <PanelTitle>已发现的测试场景</PanelTitle>
             </PanelHeader>
             <PanelBody className="p-0">
               <Suspense fallback={<ContentSkeleton />}>
@@ -1090,7 +1087,7 @@ function WebhookConfiguredContent({
           <Panel>
             <PanelHeader className="flex items-center gap-2">
               <WebhooksLogoIcon size={14} className="text-text-secondary" />
-              <PanelTitle>Recent webhook calls</PanelTitle>
+              <PanelTitle>近期 Webhook 调用</PanelTitle>
             </PanelHeader>
             <PanelBody className="p-0">
               <Suspense fallback={<ContentSkeleton />}>
@@ -1140,7 +1137,7 @@ function WebhookNotConfigured({ applicationId, deploymentId }: { applicationId: 
             description={SURFACE_COPY.scenarios_endpoint.zero.description}
             steps={SURFACE_COPY.scenarios_endpoint.zero.steps}
             action={{
-              label: "Configure webhook",
+              label: "配置 Webhook",
               icon: <WebhooksLogoIcon size={14} />,
               onClick: () => setConfigureOpen(true),
             }}

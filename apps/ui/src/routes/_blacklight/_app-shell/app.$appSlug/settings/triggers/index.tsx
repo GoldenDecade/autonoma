@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/setti
   // The loader resolves the active org before this destination will render at all. Without a pending
   // component that wait paints nothing; the rail keeps rendering either way, since it belongs to the
   // parent layout rather than to this route.
-  errorComponent: ({ reset }) => <RouteErrorState message="We couldn't load your trigger settings." reset={reset} />,
+  errorComponent: ({ reset }) => <RouteErrorState message="无法加载触发条件设置。" reset={reset} />,
   pendingComponent: AnalysisTriggersPending,
   component: AnalysisTriggersPage,
 });
@@ -97,27 +97,25 @@ function AnalysisTriggersContent() {
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-2xl space-y-2">
-          <h2 className="text-xl font-medium tracking-tight text-text-primary">When Autonoma runs</h2>
+          <h2 className="text-xl font-medium tracking-tight text-text-primary">Autonoma 何时运行</h2>
           <p className="text-sm text-text-secondary">
-            By default, Autonoma doesn't run on its own. A run starts when someone asks for it - a PR comment, a label,
-            your editor (via MCP), or from here. You can also turn on automatic runs when a PR is marked ready for
-            review.
+            默认情况下，Autonoma 不会自动运行，仅在有人发起请求时启动：例如 PR 评论、添加标签、通过编辑器（MCP）调用，或从此处手动触发。你也可以开启“当 PR 标记为可评审时自动运行”。
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button variant="outline" onClick={handleDiscard} disabled={!isDirty || updateConfig.isPending}>
-            Discard
+            放弃更改
           </Button>
           <Button variant="accent" onClick={handleSave} disabled={!canSave} aria-label="analysis-triggers-save">
-            {updateConfig.isPending ? "Saving..." : "Save changes"}
+            {updateConfig.isPending ? "保存中..." : "保存更改"}
           </Button>
         </div>
       </header>
 
       <section className="space-y-3">
         <SectionLabel
-          label="Automatic run"
-          meta="the only setting · off by default"
+          label="自动运行"
+          meta="唯一开关 · 默认关闭"
           repoFullName={config.repoFullName}
         />
         <Panel>
@@ -133,18 +131,17 @@ function AnalysisTriggersContent() {
                 <div className="flex items-center gap-2">
                   <GitPullRequestIcon size={16} className="text-text-secondary" />
                   <span className="text-sm font-medium text-text-primary">
-                    Run automatically when a PR is marked ready for review
+                    当 PR 标记为可评审时自动运行
                   </span>
                   <Badge variant={autoRun ? "success" : "outline"} className="font-mono text-3xs uppercase">
-                    {autoRun ? "On" : "Off"}
+                    {autoRun ? "开启" : "关闭"}
                   </Badge>
                 </div>
                 <p className="text-xs text-text-secondary">
-                  Leaving draft is the closest thing GitHub has to "this is done" - the only event where a run without
-                  an explicit request is usually welcome. Drafts and pushes never trigger anything.
+                  移出草稿状态是 GitHub 中最接近“已完成开发”的信号，也是通常唯一适合无需显式触发就自动运行的事件。草稿 PR 和代码推送不会触发任何运行。
                 </p>
                 <p className="text-xs text-text-secondary">
-                  Nothing runs on its own. Every run starts because someone or something asked for it.
+                  默认不会自行启动；每次运行都由人员或工具明确发起。
                 </p>
               </div>
             </div>
@@ -153,35 +150,35 @@ function AnalysisTriggersContent() {
       </section>
 
       <section className="space-y-3">
-        <SectionLabel label="On request" meta="always available" />
+        <SectionLabel label="按需触发" meta="始终可用" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <OnRequestCard
             icon={ChatCircleIcon}
-            title="Comment on the PR"
+            title="在 PR 中评论"
             source="GitHub"
-            description="Any collaborator posts the command. Works every time, so a dev can re-run after pushing a fix."
+            description="任意协作者均可发送该命令。可重复使用，方便开发者推送修复后重新运行。"
           >
             <div className="flex items-center gap-2">
               <code className="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-xs text-primary">
                 {START_ANALYSIS_COMMAND}
               </code>
-              <CopyButton value={START_ANALYSIS_COMMAND} label="Copy the start-analysis command" />
-              <span className="font-mono text-2xs text-text-secondary">fixed command</span>
+              <CopyButton value={START_ANALYSIS_COMMAND} label="复制启动分析命令" />
+              <span className="font-mono text-2xs text-text-secondary">固定命令</span>
             </div>
           </OnRequestCard>
 
           <OnRequestCard
             icon={TagIcon}
-            title="Add a label"
-            source="GitHub · configurable"
-            description="Adding the label starts a run. Which label is up to the team - pick one that fits your existing conventions."
+            title="添加标签"
+            source="GitHub · 可配置"
+            description="添加标签即可启动运行。具体标签名由团队自定，选择符合现有规范的名称即可。"
           >
             <div className="space-y-1.5">
               <label
                 htmlFor="analysis-trigger-label"
                 className="block font-mono text-2xs uppercase tracking-widest text-text-secondary"
               >
-                Which label
+                标签名称
               </label>
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <div className="flex items-center gap-1.5">
@@ -193,9 +190,9 @@ function AnalysisTriggersContent() {
                     aria-invalid={labelError != null}
                     className="max-w-xs font-mono text-sm"
                   />
-                  <CopyButton value={label} label="Copy the label" disabled={!labelResult.success} />
+                  <CopyButton value={label} label="复制标签" disabled={!labelResult.success} />
                 </div>
-                <span className="font-mono text-2xs text-text-secondary">created on the repo if missing</span>
+                <span className="font-mono text-2xs text-text-secondary">若仓库中不存在将自动创建</span>
               </div>
               {labelError != null && <p className="font-mono text-2xs text-status-critical">{labelError}</p>}
             </div>
@@ -203,25 +200,25 @@ function AnalysisTriggersContent() {
 
           <OnRequestCard
             icon={PlugsConnectedIcon}
-            title="MCP client"
+            title="MCP 客户端"
             source="Agent"
-            description="Claude or Cursor calls the run tool for the current branch, without leaving the editor."
+            description="Claude 或 Cursor 可直接为当前分支调用运行工具，无需离开编辑器。"
           />
 
           <OnRequestCard
             icon={CursorClickIcon}
-            title="From Autonoma"
-            source="Dashboard"
-            description="Run tests from the app detail page or the run list, for any branch."
+            title="从 Autonoma 发起"
+            source="控制台"
+            description="可在应用详情页或运行列表中为任意分支发起测试运行。"
           />
         </div>
         <div className="flex items-start gap-2 pt-1">
           <InfoIcon size={14} className="mt-0.5 shrink-0 text-text-secondary" />
           <div className="space-y-1 text-xs text-text-secondary">
             <p>
-              Each of these needs a human or an agent to act, so none of them can surprise a team with an unwanted run.
+              以上方式都需要人工或 Agent 主动操作，避免意外触发不必要的运行。
             </p>
-            <p>New PRs get a comment showing your team how to start a run.</p>
+            <p>新建 PR 时会自动发布评论，提示团队成员如何启动运行。</p>
           </div>
         </div>
       </section>

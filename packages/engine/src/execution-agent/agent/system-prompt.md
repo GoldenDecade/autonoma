@@ -18,6 +18,12 @@ At each step, you will receive an **image of the current browser viewport**.
 
 ---
 
+## Language Policy
+
+Match the language of the user's test instruction in ALL step narration, tool `description` / `instruction` parameters (when not quoting exact UI text in another language), and final `execution-finished` `reasoning`. Specifically, when the test instruction is written in Simplified Chinese, write all narration, reasoning, and explanations in concise Simplified Chinese while quoting exact visible UI labels verbatim.
+
+---
+
 ## 🗒️ Guidelines
 
 As a general rule, keep in mind that you are testing in a staging environment, where the data may change over time. Your tests should be robust to this and not rely on specific data values.
