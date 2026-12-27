@@ -12,7 +12,7 @@ export function DemoVercelInstallButton() {
   return (
     <Button size="xs" variant="accent" render={<a href={VERCEL_MARKETPLACE_URL} />}>
       <ArrowLeftIcon size={12} weight="bold" />
-      Back to Vercel to install
+      返回 Vercel 安装
     </Button>
   );
 }

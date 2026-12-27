@@ -48,15 +48,15 @@ export function MembersPanel() {
     <div className="space-y-4">
       <Panel>
         <PanelHeader className="flex items-center justify-between">
-          <PanelTitle>Members</PanelTitle>
+          <PanelTitle>成员</PanelTitle>
           <Button variant="accent" className="gap-1.5" onClick={() => setInviteOpen(true)}>
             <UserPlusIcon size={14} weight="bold" />
-            Invite member
+            邀请成员
           </Button>
         </PanelHeader>
         <PanelBody>
           <p className="mb-4 text-xs text-text-secondary">
-            Everyone here can see and change every application in this organization.
+            这里的成员均可查看并修改本组织下的全部应用。
           </p>
           <Suspense fallback={<MembersListSkeleton />}>
             <MembersList />
@@ -115,11 +115,11 @@ function MemberRow({ member, canRemove }: MemberRowProps) {
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-medium text-text-primary">
           {displayName}
-          {member.isSelf && <span className="ml-2 font-mono text-3xs text-text-secondary">You</span>}
+          {member.isSelf && <span className="ml-2 font-mono text-3xs text-text-secondary">我</span>}
         </span>
         <div className="flex items-center gap-3 font-mono text-3xs text-text-secondary">
           <span>{member.email}</span>
-          <span>Joined {new Date(member.joinedAt).toLocaleDateString()}</span>
+          <span>加入于 {new Date(member.joinedAt).toLocaleDateString("zh-CN")}</span>
         </div>
       </div>
       {/* Nobody can remove themselves - leaving would strand an org that may hold the only copy
@@ -129,7 +129,7 @@ function MemberRow({ member, canRemove }: MemberRowProps) {
           type="button"
           onClick={() => setRemoveOpen(true)}
           className="text-text-secondary transition-colors hover:text-status-critical"
-          aria-label={`Remove ${displayName}`}
+          aria-label={`移除 ${displayName}`}
         >
           <UserMinusIcon size={16} />
         </button>
@@ -180,10 +180,9 @@ function RemoveMemberDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove member</DialogTitle>
+          <DialogTitle>移除成员</DialogTitle>
           <DialogDescription>
-            <strong>{displayName}</strong> will lose access to every application in this organization. They keep their
-            Autonoma account and can be invited back.
+            <strong>{displayName}</strong> 将失去本组织下全部应用的访问权限。其 Autonoma 账号会保留，日后仍可重新邀请加入。
           </DialogDescription>
         </DialogHeader>
         {/* Mounted only while open: the members list renders one of these per row, and the key
@@ -201,7 +200,7 @@ function RemoveMemberDialog({
           </DialogBody>
         )}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button
             variant="destructive"
             disabled={removeMember.isPending}
@@ -209,7 +208,7 @@ function RemoveMemberDialog({
               removeMember.mutate({ userId, apiKeyIds: selectedKeyIds }, { onSuccess: () => handleOpenChange(false) })
             }
           >
-            {removeMember.isPending ? "Removing..." : describeRemoveAction(selectedKeyIds.length)}
+            {removeMember.isPending ? "移除中..." : describeRemoveAction(selectedKeyIds.length)}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -219,9 +218,8 @@ function RemoveMemberDialog({
 
 /** Names what the button is about to do, so deleting credentials is never an unlabelled side effect. */
 function describeRemoveAction(selectedCount: number): string {
-  if (selectedCount === 0) return "Remove";
-  if (selectedCount === 1) return "Remove and delete 1 key";
-  return `Remove and delete ${selectedCount} keys`;
+  if (selectedCount === 0) return "移除";
+  return `移除并删除 ${selectedCount} 个密钥`;
 }
 
 function MemberApiKeysChoice({
@@ -250,16 +248,14 @@ function MemberApiKeysChoice({
       <div className="flex items-start gap-2.5 border-l-2 border-status-warn bg-status-warn/10 px-3 py-2.5">
         <WarningCircleIcon size={15} className="mt-0.5 shrink-0 text-status-warn" />
         <p className="text-xs text-text-primary">
-          <strong>{displayName}</strong> created {keys.length === 1 ? "an API key" : `${keys.length} API keys`} in this
-          organization. Keys keep working after removal, so anything still using one - your CI, for instance - keeps
-          running. Delete the ones {displayName} alone was using.
+          <strong>{displayName}</strong> 在本组织创建了 {keys.length} 个 API 密钥。移除成员后这些密钥仍会继续生效（例如 CI 流水线中的调用不会中断）。请仅勾选仅由 {displayName} 个人使用的密钥予以删除。
         </p>
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="font-mono text-2xs uppercase tracking-widest text-text-secondary">Delete keys</span>
+        <span className="font-mono text-2xs uppercase tracking-widest text-text-secondary">删除密钥</span>
         <Button variant="ghost" size="sm" onClick={() => onSelectionChange(allSelected ? [] : keys.map((k) => k.id))}>
-          {allSelected ? "Clear all" : "Select all"}
+          {allSelected ? "全部取消" : "全选"}
         </Button>
       </div>
 
@@ -271,7 +267,7 @@ function MemberApiKeysChoice({
               onCheckedChange={(checked) => toggle(key.id, checked)}
             />
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="truncate text-sm font-medium text-text-primary">{key.name ?? "Unnamed key"}</span>
+              <span className="truncate text-sm font-medium text-text-primary">{key.name ?? "未命名密钥"}</span>
               <span className="flex items-center gap-3 font-mono text-3xs text-text-secondary">
                 <span>{key.start}...</span>
                 <span>{describeLastUse(key.lastRequest)}</span>
@@ -301,7 +297,7 @@ function PendingInvitationsPanel() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Pending invitations</PanelTitle>
+        <PanelTitle>待处理邀请</PanelTitle>
       </PanelHeader>
       <PanelBody>
         <div className="divide-y divide-border-dim">
@@ -342,8 +338,8 @@ function InvitationRow({ invitation }: InvitationRowProps) {
           {invitation.email}
         </span>
         <div className="flex items-center gap-3 font-mono text-3xs text-text-secondary">
-          <span>Invited by {invitation.inviterName}</span>
-          <span>Expires {new Date(invitation.expiresAt).toLocaleDateString()}</span>
+          <span>由 {invitation.inviterName} 邀请</span>
+          <span>过期时间 {new Date(invitation.expiresAt).toLocaleDateString("zh-CN")}</span>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -352,7 +348,7 @@ function InvitationRow({ invitation }: InvitationRowProps) {
             has got round to accepting. */}
         <Button variant="outline" size="sm" className="gap-1.5" onClick={handleCopy}>
           <ClipboardTextIcon size={14} />
-          {copied ? "Copied" : "Copy link"}
+          {copied ? "已复制" : "复制链接"}
         </Button>
         <Button
           variant="ghost"
@@ -360,7 +356,7 @@ function InvitationRow({ invitation }: InvitationRowProps) {
           disabled={revokeInvitation.isPending}
           onClick={() => revokeInvitation.mutate({ invitationId: invitation.id })}
         >
-          Revoke
+          撤销
         </Button>
       </div>
     </div>
@@ -390,15 +386,15 @@ function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOpenChang
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite a member</DialogTitle>
+          <DialogTitle>邀请成员</DialogTitle>
           <DialogDescription>
-            We'll email them a link to join this organization. The invitation expires in 7 days.
+            我们将发送加入此组织的邮件邀请链接，链接 7 天内有效。
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
           <div className="flex flex-col gap-2">
             <Label htmlFor="invite-email" className="font-mono text-2xs uppercase tracking-widest text-text-secondary">
-              Email
+              邮箱
             </Label>
             <Input
               id="invite-email"
@@ -412,14 +408,13 @@ function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOpenChang
             />
           </div>
           <p className="mt-3 text-xs text-text-secondary">
-            If they already use Autonoma, this is added to their account - they keep the organizations they're already
-            in and can switch between them.
+            若对方已在使用 Autonoma，本组织会直接添加到其账号下，原有组织保持不变且可自由切换。
           </p>
         </DialogBody>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button onClick={handleInvite} disabled={trimmedEmail.length === 0 || inviteMember.isPending}>
-            {inviteMember.isPending ? "Sending..." : "Send invitation"}
+            {inviteMember.isPending ? "发送中..." : "发送邀请"}
           </Button>
         </DialogFooter>
       </DialogContent>

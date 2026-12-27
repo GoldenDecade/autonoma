@@ -12,7 +12,7 @@ import { useState } from "react";
  * demo session with the new user's; account linking is off and the demo's `.invalid`
  * email can never match a real Google email, so nothing attaches to the demo account.
  */
-export function DemoSignupButton({ label = "Sign up free" }: { label?: string }) {
+export function DemoSignupButton({ label = "免费注册" }: { label?: string }) {
   const authClient = useAuthClient();
   const [isPending, setIsPending] = useState(false);
 
@@ -28,8 +28,8 @@ export function DemoSignupButton({ label = "Sign up free" }: { label?: string })
       setIsPending(false);
       toastManager.add({
         type: "critical",
-        title: "Sign up failed",
-        description: "Something went wrong. Please try again.",
+        title: "注册失败",
+        description: "发生错误，请重试。",
       });
     }
   };

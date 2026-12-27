@@ -25,16 +25,15 @@ export function DemoModal() {
       <DialogBackdrop />
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>This is a demo</DialogTitle>
+          <DialogTitle>当前为演示环境</DialogTitle>
         </DialogHeader>
         <DialogBody className="flex flex-col gap-5">
           <p className="text-sm text-text-secondary">
-            You're exploring a read-only demo, so changes are disabled here. Sign up free to run tests, review your own
-            pull requests, and catch real bugs on your app.
+            你正在浏览只读演示，无法保存更改。免费注册后即可运行测试、审查自己的拉取请求并发现真实缺陷。
           </p>
           <div className="flex items-center justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => demoModalStore.close()}>
-              Keep exploring
+              继续浏览
             </Button>
             <DemoSignupButton />
           </div>

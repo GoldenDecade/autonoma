@@ -45,10 +45,11 @@ export function ScreenshotLightbox({ src, alt, className, points, screenResoluti
             onClick={() => setOpen(false)}
           >
             <Dialog.Title className="sr-only">{alt}</Dialog.Title>
-            <Dialog.Description className="sr-only">Expanded screenshot view</Dialog.Description>
+            <Dialog.Description className="sr-only">截图放大预览</Dialog.Description>
             <button
               type="button"
               onClick={() => setOpen(false)}
+              aria-label="关闭"
               className="absolute top-4 right-4 z-101 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 transition-colors"
             >
               <X className="size-5" />
@@ -121,14 +122,14 @@ export function NavigableLightbox({ steps, activeIndex, onClose, onNavigate }: N
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-100 bg-black/80 backdrop-blur-sm" onClick={onClose} />
         <Dialog.Content className="fixed inset-0 z-100 flex flex-col items-center justify-center p-8" onClick={onClose}>
-          <Dialog.Title className="sr-only">{step?.alt ?? "Screenshot preview"}</Dialog.Title>
-          <Dialog.Description className="sr-only">Navigable screenshot preview</Dialog.Description>
+          <Dialog.Title className="sr-only">{step?.alt ?? "截图预览"}</Dialog.Title>
+          <Dialog.Description className="sr-only">可切换步骤的截图预览</Dialog.Description>
 
           {/* Close button */}
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label="关闭"
             className="absolute top-4 right-4 z-101 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 transition-colors"
           >
             <X className="size-5" />
@@ -142,7 +143,7 @@ export function NavigableLightbox({ steps, activeIndex, onClose, onNavigate }: N
                 onClick={(e) => e.stopPropagation()}
               >
                 <span className="text-sm font-medium text-white/60">
-                  Step {step.stepNumber} of {steps.length}
+                  第 {step.stepNumber} / {steps.length} 步
                 </span>
                 <p className="max-w-xl text-center text-sm leading-snug text-white/90 line-clamp-2">
                   {step.description}
@@ -157,7 +158,7 @@ export function NavigableLightbox({ steps, activeIndex, onClose, onNavigate }: N
                   onClick={() => {
                     if (hasPrev) onNavigate(activeIndex - 1);
                   }}
-                  aria-label="Previous step"
+                  aria-label="上一步"
                   className={cn(
                     "shrink-0 rounded-full bg-black/50 p-2 text-white transition-colors",
                     hasPrev ? "hover:bg-black/70 cursor-pointer" : "opacity-30 cursor-default",
@@ -183,7 +184,7 @@ export function NavigableLightbox({ steps, activeIndex, onClose, onNavigate }: N
                   onClick={() => {
                     if (hasNext) onNavigate(activeIndex + 1);
                   }}
-                  aria-label="Next step"
+                  aria-label="下一步"
                   className={cn(
                     "shrink-0 rounded-full bg-black/50 p-2 text-white transition-colors",
                     hasNext ? "hover:bg-black/70 cursor-pointer" : "opacity-30 cursor-default",
@@ -196,8 +197,8 @@ export function NavigableLightbox({ steps, activeIndex, onClose, onNavigate }: N
 
               {/* Keyboard hint */}
               <div className="mt-3 flex items-center gap-3 text-xs text-white/40">
-                <span>← → to navigate</span>
-                <span>Esc to close</span>
+                <span>← → 切换</span>
+                <span>Esc 关闭</span>
               </div>
             </>
           )}

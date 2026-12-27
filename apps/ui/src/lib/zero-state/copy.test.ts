@@ -51,6 +51,6 @@ describe("zero-state copy", () => {
      * is exported rather than written twice.
      */
     it("keeps one name for the window before the first pull request", () => {
-        expect(WAITING_FOR_FIRST_PULL_REQUEST).toBe("Waiting for your first pull request");
+        expect(WAITING_FOR_FIRST_PULL_REQUEST).toBe("等待首次拉取请求");
     });
 });

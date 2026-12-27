@@ -69,10 +69,10 @@ export function DeleteApplicationDialog({
       <DialogContent>
         <form onSubmit={handleDelete}>
           <DialogHeader>
-            <DialogTitle>Delete application &quot;{applicationName}&quot;?</DialogTitle>
+            <DialogTitle>删除应用「{applicationName}」？</DialogTitle>
             <DialogDescription>
-              This will hide the application and all its data. Type{" "}
-              <span className="font-mono font-medium text-text-primary">{applicationName}</span> to confirm.
+              此操作将隐藏该应用及其全部数据。请输入{" "}
+              <span className="font-mono font-medium text-text-primary">{applicationName}</span> 以确认删除。
             </DialogDescription>
           </DialogHeader>
           <div className="px-6 pb-4">
@@ -87,9 +87,9 @@ export function DeleteApplicationDialog({
             <p className="px-6 pb-4 text-sm text-status-critical">{deleteApplication.error.message}</p>
           )}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>取消</DialogClose>
             <Button type="submit" variant="destructive" disabled={!canDelete || deleteApplication.isPending}>
-              {deleteApplication.isPending ? "Deleting..." : "Delete"}
+              {deleteApplication.isPending ? "删除中..." : "删除"}
             </Button>
           </DialogFooter>
         </form>

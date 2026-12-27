@@ -172,7 +172,7 @@ function InlineEvidenceImage({
           pin from drifting. */}
       <ScreenshotLightbox
         src={asset.url}
-        alt={alt != null && alt.length > 0 ? alt : "Bug evidence screenshot"}
+        alt={alt != null && alt.length > 0 ? alt : "缺陷证据截图"}
         className="mx-auto block max-h-80 w-auto max-w-full rounded-md border border-border-dim"
         points={asset.pin != null ? [asset.pin] : undefined}
       />

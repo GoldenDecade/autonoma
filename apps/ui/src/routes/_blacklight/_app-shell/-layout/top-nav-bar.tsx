@@ -61,7 +61,7 @@ export function TopNavBar({ sections, orgSwitcher, appSwitcher, upgrade, account
         {/* The mark and the disclaimer are one unit, on a tighter gap than the row's, so the pill reads as a
             qualifier on the product name rather than as the first item in the bar. */}
         <div className="flex shrink-0 items-center gap-2">
-          <Link to="/" aria-label="All applications">
+          <Link to="/" aria-label="全部应用">
             <img src="/wordmark.svg" alt="Autonoma" className="h-5 w-auto" />
           </Link>
           <EarlyVersionPill />

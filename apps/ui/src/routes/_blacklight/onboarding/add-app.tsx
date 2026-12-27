@@ -114,9 +114,9 @@ export function AddAppPage({
             <GithubLogoIcon size={22} weight="duotone" className="text-primary-ink" />
           </div>
         }
-        title="Add your app"
+        title="添加应用"
         description={
-          <p className="max-w-2xl">Connect a live URL directly or link a GitHub repository to deploy and review.</p>
+          <p className="max-w-2xl">直接接入线上 URL，或关联 GitHub 仓库以完成部署与审查。</p>
         }
         descriptionClassName="text-sm"
       />
@@ -126,10 +126,10 @@ export function AddAppPage({
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-sm font-medium text-text-primary">
               <Globe className="size-4 text-primary-ink" />
-              Connect by Live URL (No GitHub Required)
+              通过线上 URL 接入（无需 GitHub）
             </h2>
             <p className="mt-1 font-mono text-2xs text-text-secondary">
-              Register a live web URL with a Desktop or Mobile H5 viewport preset to start running tests immediately.
+              登记线上 Web URL 并选择桌面端或移动端 H5 视口预设，即可立即开始运行测试。
             </p>
           </div>
           <Button
@@ -141,13 +141,13 @@ export function AddAppPage({
             aria-label="onboarding-connect-live-url"
           >
             <Globe className="size-3.5" />
-            Connect by Live URL
+            通过 URL 接入
           </Button>
         </div>
       </div>
 
       <div className="mb-4 flex max-w-2xl items-center gap-3">
-        <span className="font-mono text-3xs uppercase tracking-widest text-text-secondary">Or connect with GitHub</span>
+        <span className="font-mono text-3xs uppercase tracking-widest text-text-secondary">或通过 GitHub 接入</span>
         <span className="h-px flex-1 bg-border-dim" />
       </div>
 
@@ -195,7 +195,7 @@ class AddAppErrorBoundary extends Component<{ children: ReactNode }, { error?: E
         <div className="flex items-start gap-3 rounded border border-status-critical/30 bg-status-critical/5 px-5 py-4">
           <WarningCircleIcon size={20} weight="fill" className="mt-0.5 shrink-0 text-status-critical" />
           <div>
-            <p className="text-sm font-medium text-text-primary">Failed to load GitHub configuration</p>
+            <p className="text-sm font-medium text-text-primary">加载 GitHub 配置失败</p>
             <p className="mt-1 font-mono text-3xs text-text-secondary">{this.state.error.message}</p>
           </div>
         </div>
@@ -307,19 +307,15 @@ function InstallStep({
           leadOverride
         ) : suspendedAccount != null ? (
           <>
-            GitHub has suspended the Autonoma app on <span className="text-primary-ink">{suspendedAccount}</span>, so
-            Autonoma cannot read anything from it. Unsuspend it on GitHub - nothing here needs reinstalling - then
-            reload this page.
+            GitHub 已暂停 <span className="text-primary-ink">{suspendedAccount}</span> 上的 Autonoma 应用，当前无法读取内容。请在 GitHub 解除暂停（无需重新安装），然后刷新此页面。
           </>
         ) : hasStaleInstallation ? (
           <>
-            No repositories are visible to the GitHub App{" "}
-            {appSlug != null ? <span className="text-primary-ink">{appSlug}</span> : "this environment uses"}. Grant it
-            access to every repository your application needs - the frontend plus any backend, API, or worker repos -
-            then reload this page.
+            GitHub App{" "}
+            {appSlug != null ? <span className="text-primary-ink">{appSlug}</span> : "当前环境使用的应用"} 暂时无法访问任何仓库。请为其授予应用所需的全部仓库权限（包括前端、后端、API 或 worker 仓库），然后刷新此页面。
           </>
         ) : (
-          "Install the Autonoma GitHub App and grant it access to every repository your application needs to run - the frontend plus any backend, API, or worker repos. They deploy together into one preview environment, so add them all, not just one."
+          "安装 Autonoma GitHub App 并授予应用运行所需的全部仓库权限（前端及任意后端、API 或 worker 仓库）。这些仓库会一起部署到同一预览环境，请一并添加。"
         )}
       </p>
 
@@ -339,10 +335,10 @@ function InstallStep({
           <GithubLogoIcon size={18} weight="bold" />
           {actionLabel ??
             (suspendedAccount != null
-              ? "Unsuspend on GitHub"
+              ? "在 GitHub 解除暂停"
               : hasStaleInstallation
-                ? "Configure GitHub App"
-                : "Install GitHub App")}
+                ? "配置 GitHub App"
+                : "安装 GitHub App")}
         </Button>
         <Button
           variant="outline"
@@ -350,7 +346,7 @@ function InstallStep({
           render={<a href={demoUrl} target="_blank" rel="noopener noreferrer" />}
           aria-label="onboarding-view-demo"
         >
-          View demo
+          查看演示
           <ArrowSquareOutIcon size={16} weight="bold" />
         </Button>
       </div>
@@ -359,8 +355,7 @@ function InstallStep({
       {failure != null && <InstallFailureBanner {...failure} className="max-w-2xl" />}
 
       <p className="max-w-2xl font-mono text-2xs text-text-secondary">
-        The demo opens in a new tab as a read-only guest, which signs this tab out until you come back - your setup is
-        saved, and "Back to your account" in the demo returns you here.
+        演示将在新标签页以只读访客身份打开，并返回当前标签页前会暂时退出登录。你的配置已保存，在演示中点击“返回我的账号”即可回到此处。
       </p>
     </div>
   );
@@ -462,7 +457,7 @@ function RepoAndNameStep({
     <>
       <form onSubmit={handleSubmit} className="flex max-w-lg flex-col gap-8">
         <div className="flex flex-col gap-1.5">
-          <Label>Repository</Label>
+          <Label>仓库</Label>
           <Select
             value={selectedRepoId != null ? String(selectedRepoId) : ""}
             onValueChange={(value) => {
@@ -472,7 +467,7 @@ function RepoAndNameStep({
             }}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select a repository">{selectedRepo?.fullName}</SelectValue>
+              <SelectValue placeholder="选择一个仓库">{selectedRepo?.fullName}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {repos.map((repo) => {
@@ -480,7 +475,7 @@ function RepoAndNameStep({
                 return (
                   <SelectItem key={repo.id} value={String(repo.id)}>
                     {isLinkedToOtherApp
-                      ? `${repo.fullName} (linked to ${repo.applicationName ?? "another app"})`
+                      ? `${repo.fullName}（已关联至 ${repo.applicationName ?? "其他应用"}）`
                       : repo.fullName}
                   </SelectItem>
                 );
@@ -492,11 +487,11 @@ function RepoAndNameStep({
               <div className="flex items-start gap-2">
                 <WarningCircleIcon size={14} weight="fill" className="mt-0.5 shrink-0 text-status-warn" />
                 <p className="font-mono text-2xs text-text-secondary">
-                  {selectedRepoLinkedToOtherApp.fullName} is already linked to{" "}
-                  {selectedRepoLinkedToOtherApp.applicationName ?? "another application"}.{" "}
+                  {selectedRepoLinkedToOtherApp.fullName} 已关联至{" "}
+                  {selectedRepoLinkedToOtherApp.applicationName ?? "其他应用"}。{" "}
                   {linkedApp != null
-                    ? "Delete that application to free the repository, or choose another repository."
-                    : "Choose an unlinked repository."}
+                    ? "请先删除该应用以释放仓库，或选择其他仓库。"
+                    : "请选择尚未关联的仓库。"}
                 </p>
               </div>
               {linkedApp != null && (
@@ -508,31 +503,30 @@ function RepoAndNameStep({
                   onClick={() => setDeleteDialogOpen(true)}
                   aria-label="onboarding-delete-linked-app"
                 >
-                  Delete {linkedApp.name}
+                  删除 {linkedApp.name}
                 </Button>
               )}
             </div>
           )}
           {settingsUrl != null && !isDemo && (
             <p className="font-mono text-2xs text-text-secondary">
-              Can't find your repository?{" "}
+              找不到你的仓库？{" "}
               <a
                 href={settingsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary-ink underline underline-offset-2 transition-colors hover:text-primary-ink/80"
               >
-                Grant access to it on GitHub
+                前往 GitHub 授权访问
               </a>
-              . Autonoma connects one GitHub account per workspace, so a repository under a different account has to be
-              shared with this installation.
+              。每个工作区仅关联一个 GitHub 账号，其他账号下的仓库需先共享给当前安装。
             </p>
           )}
         </div>
 
         {appId == null && selectedRepoId != null && (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="app-name">Application name</Label>
+            <Label htmlFor="app-name">应用名称</Label>
             <Input
               id="app-name"
               value={name}
@@ -546,10 +540,10 @@ function RepoAndNameStep({
             />
             {isNameTaken ? (
               <p className="font-mono text-3xs text-status-critical">
-                An application named "{slug}" already exists. Choose a different name.
+                名为“{slug}”的应用已存在，请换一个名称。
               </p>
             ) : (
-              <p className="font-mono text-3xs text-text-secondary">Defaults to the repository name.</p>
+              <p className="font-mono text-3xs text-text-secondary">默认使用仓库名称。</p>
             )}
           </div>
         )}
@@ -573,7 +567,7 @@ function RepoAndNameStep({
           }
           aria-label="onboarding-add-app-submit"
         >
-          {isBusy ? "Adding..." : "Add app"}
+          {isBusy ? "正在添加..." : "添加应用"}
           <ArrowRightIcon size={18} weight="bold" />
         </Button>
       </form>

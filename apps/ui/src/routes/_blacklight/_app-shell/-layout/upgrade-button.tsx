@@ -22,9 +22,9 @@ export function UpgradeButton() {
 
   return (
     <Link to="/app/$appSlug/settings/billing" params={{ appSlug: params.appSlug }}>
-      <Button variant="cta" size="sm" aria-label="Add credits" className="shrink-0 gap-1.5">
+      <Button variant="cta" size="sm" aria-label="充值额度" className="shrink-0 gap-1.5">
         <LightningIcon size={13} weight="fill" />
-        <span className="hidden lg:inline">Add credits</span>
+        <span className="hidden lg:inline">充值额度</span>
       </Button>
     </Link>
   );

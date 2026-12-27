@@ -51,7 +51,7 @@ function OrgSwitcherMenu({ activeOrganizationName }: { activeOrganizationName: s
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Switch organization (current: ${activeOrganizationName})`}
+        aria-label={`切换组织（当前：${activeOrganizationName}）`}
         className="flex h-full min-w-0 max-w-48 items-center gap-1.5 px-1.5 text-sm text-text-secondary transition-colors hover:bg-surface-raised hover:text-text-primary"
       >
         <span className="min-w-0 truncate">{activeOrganizationName}</span>
@@ -61,7 +61,7 @@ function OrgSwitcherMenu({ activeOrganizationName }: { activeOrganizationName: s
         {/* GroupLabel must live inside a Group - Base UI throws error #31 when it does not, at open. */}
         <DropdownMenuGroup>
           <DropdownMenuGroupLabel className="font-mono text-3xs uppercase tracking-widest text-text-secondary">
-            Your organizations
+            我的组织
           </DropdownMenuGroupLabel>
           {organizations.map((organization) => (
             <DropdownMenuItem

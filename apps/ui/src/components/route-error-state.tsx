@@ -4,7 +4,7 @@ import { WarningOctagonIcon } from "@phosphor-icons/react/WarningOctagon";
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-const DEFAULT_MESSAGE = "We couldn't load this.";
+const DEFAULT_MESSAGE = "加载失败。";
 
 interface RouteErrorStateProps {
   /** What failed to load, in the first person plural: "We couldn't load this finding." */
@@ -40,7 +40,7 @@ export function RouteErrorState({ message = DEFAULT_MESSAGE, icon, reset, childr
       <p className="text-sm text-text-secondary">{message}</p>
       {children}
       <Button variant="outline" size="xs" onClick={retry}>
-        Try again
+        重试
       </Button>
     </div>
   );

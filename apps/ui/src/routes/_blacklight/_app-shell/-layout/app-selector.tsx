@@ -48,21 +48,21 @@ function DiscardConfirmDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Discard application?</DialogTitle>
+          <DialogTitle>丢弃该应用？</DialogTitle>
           <DialogDescription>
-            This will permanently delete <strong>{appName}</strong> and all its data. This action cannot be undone.
+            此操作将永久删除 <strong>{appName}</strong> 及其全部数据，且无法撤销。
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose
             render={
               <Button variant="outline" size="sm">
-                Cancel
+                取消
               </Button>
             }
           />
           <Button variant="destructive" size="sm" onClick={onConfirm} disabled={isPending}>
-            {isPending ? "Discarding..." : "Discard"}
+            {isPending ? "正在丢弃..." : "丢弃"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -89,7 +89,7 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
   // genuinely runs out.
   const trigger = (
     <DropdownMenuTrigger
-      aria-label={`Switch application (current: ${currentApp.name})`}
+      aria-label={`切换应用（当前：${currentApp.name}）`}
       className="flex h-full min-w-0 max-w-md items-center gap-1.5 px-1.5 text-sm transition-colors hover:bg-surface-raised"
     >
       <span className="min-w-0 truncate font-medium text-text-primary">{currentApp.name}</span>
@@ -109,14 +109,14 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
             }}
           >
             <PlusIcon size={14} weight="bold" />
-            Add app
+            添加应用
           </DropdownMenuItem>
           <DropdownMenuItem
             className="gap-1.5 text-text-primary"
             onClick={() => setCreateWebAppOpen(true)}
           >
             <Plus className="size-3.5" />
-            Add Web App
+            添加 Web 应用
           </DropdownMenuItem>
 
           {incompleteApps.length > 0 && (
@@ -124,7 +124,7 @@ function AppSelector({ currentApp }: { currentApp: { slug: string; name: string 
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 <DropdownMenuGroupLabel className="font-mono text-3xs uppercase tracking-widest text-text-secondary">
-                  Continue setup
+                  继续配置
                 </DropdownMenuGroupLabel>
                 {incompleteApps.map((app) => (
                   <DropdownMenuItem

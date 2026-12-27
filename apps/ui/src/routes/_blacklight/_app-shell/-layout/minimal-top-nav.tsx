@@ -38,7 +38,7 @@ export function MinimalTopNav({ onFeedback }: { onFeedback: () => void }) {
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <Link to="/" aria-label="All applications" className="shrink-0">
+          <Link to="/" aria-label="全部应用" className="shrink-0">
             <img src="/wordmark.svg" alt="Autonoma" className="h-5 w-auto" />
           </Link>
           <EarlyVersionPill />

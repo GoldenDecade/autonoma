@@ -15,9 +15,9 @@ function TestAccountLoginPage() {
   return (
     <div className="flex h-full items-center justify-center bg-surface-void px-6">
       <div className="w-full max-w-sm">
-        <h1 className="text-center text-xl font-medium text-text-primary">Test account sign-in</h1>
+        <h1 className="text-center text-xl font-medium text-text-primary">测试账号登录</h1>
         <p className="mt-2 text-center font-mono text-sm text-text-secondary">
-          Password sign-in for allow-listed test accounts only.
+          仅限白名单内的测试账号使用密码登录。
         </p>
         <div className="mt-6">
           <EmailPasswordForm />

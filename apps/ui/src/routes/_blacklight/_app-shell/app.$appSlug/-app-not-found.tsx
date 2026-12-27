@@ -93,7 +93,7 @@ export function AppNotFound() {
   }, [soleTarget]);
 
   const isResolving = mine.isPending || (needsAdminFallback && adminLookup.isPending);
-  if (isResolving) return <Resolving label="Looking for this in your other organizations..." />;
+  if (isResolving) return <Resolving label="正在其他组织中查找该应用..." />;
 
   // Without this, a network blip renders "Application not found" - which is a lie, and the user has
   // no way to tell it from the app genuinely not existing. Everyone reaches this path now, not just
@@ -103,10 +103,9 @@ export function AppNotFound() {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4">
         <div className="text-center">
-          <h1 className="text-xl font-medium text-text-primary">We couldn't check your organizations</h1>
+          <h1 className="text-xl font-medium text-text-primary">无法查询你的组织</h1>
           <p className="mt-2 font-mono text-sm text-text-secondary">
-            <span className="text-text-primary">{appSlug}</span> may exist in another organization - we couldn't reach
-            the server to find out.
+            <span className="text-text-primary">{appSlug}</span> 可能位于其他组织，但当前无法连接服务器进行确认。
           </p>
         </div>
         <Button
@@ -116,7 +115,7 @@ export function AppNotFound() {
             if (needsAdminFallback) void adminLookup.refetch();
           }}
         >
-          Try again
+          重试
         </Button>
       </div>
     );
@@ -124,7 +123,7 @@ export function AppNotFound() {
 
   const switchFailed = switchOrganization.isError || adminSwitch.isError;
   if (soleTarget != null && !switchFailed) {
-    return <Resolving label={`Switching to ${soleTarget.orgName}...`} />;
+    return <Resolving label={`正在切换至 ${soleTarget.orgName}...`} />;
   }
 
   if (candidates.length > 1) {
@@ -132,9 +131,9 @@ export function AppNotFound() {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-6 px-6">
         <div className="text-center">
-          <h1 className="text-xl font-medium text-text-primary">Open in which organization?</h1>
+          <h1 className="text-xl font-medium text-text-primary">选择要打开的组织</h1>
           <p className="mt-2 font-mono text-sm text-text-secondary">
-            <span className="text-text-primary">{appSlug}</span> exists in {candidates.length} of your organizations.
+            你的 {candidates.length} 个组织中均存在 <span className="text-text-primary">{appSlug}</span>。
           </p>
         </div>
         <div className="flex w-full max-w-sm flex-col gap-2">
@@ -170,8 +169,8 @@ function Resolving({ label }: { label: string }) {
 function NotFoundMessage() {
   return (
     <div className="flex h-full flex-col items-center justify-center">
-      <h1 className="text-xl font-medium text-text-primary">Application not found</h1>
-      <p className="mt-2 font-mono text-sm text-text-secondary">The application you are looking for does not exist.</p>
+      <h1 className="text-xl font-medium text-text-primary">未找到该应用</h1>
+      <p className="mt-2 font-mono text-sm text-text-secondary">你要访问的应用不存在。</p>
     </div>
   );
 }

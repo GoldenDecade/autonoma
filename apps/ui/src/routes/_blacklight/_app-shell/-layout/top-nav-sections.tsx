@@ -30,7 +30,7 @@ export function TopNavSections({
     // the strip compressed while the links kept their width, so at 768-880px the second tab was painted over by
     // the right-hand cluster: a destination you could neither see nor click, with nothing to say it was there.
     // Navigation is the last thing in the bar that may yield - the application name truncates instead.
-    <nav aria-label="Sections" className="flex shrink-0 items-center">
+    <nav aria-label="导航分区" className="flex shrink-0 items-center">
       {sections.map(({ icon: ItemIcon, label, href, exact }) => {
         const active = isSectionActive(current, href, exact);
         return (

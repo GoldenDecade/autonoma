@@ -16,13 +16,13 @@ export function DemoBanner() {
   return (
     <div className="relative z-20 flex shrink-0 items-center justify-center gap-3 border-b border-primary/30 bg-primary/10 px-6 py-2">
       <EyeIcon size={14} className="text-primary" weight="fill" />
-      <span className="font-mono text-2xs text-text-primary">You're exploring a live, read-only demo of Autonoma.</span>
+      <span className="font-mono text-2xs text-text-primary">你正在浏览 Autonoma 的在线只读演示环境。</span>
       {activeOrg.canReturnToAccount ? (
         <DemoReturnButton />
       ) : activeOrg.vercelMarketplaceEntry ? (
         <DemoVercelInstallButton />
       ) : (
-        <DemoSignupButton label="Sign up to build your own" />
+        <DemoSignupButton label="注册并创建你的应用" />
       )}
     </div>
   );

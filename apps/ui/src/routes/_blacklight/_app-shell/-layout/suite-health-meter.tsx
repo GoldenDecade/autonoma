@@ -42,7 +42,7 @@ export function SuiteHealthTooltip({ health, onFixIt }: { health: SuiteHealth; o
       <div className="flex items-center gap-2 border-b border-border-dim px-3.5 py-2.5">
         <span className={cn("size-1.5 shrink-0", dot)} />
         <span className="font-mono text-3xs font-semibold uppercase tracking-widest text-text-primary">
-          Suite health · {label} · {health.rank}/5
+          用例集健康度 · {label} · {health.rank}/5
         </span>
         <span className="flex-1" />
         {onFixIt != null && isFixOffered(health.level) && (
@@ -52,7 +52,7 @@ export function SuiteHealthTooltip({ health, onFixIt }: { health: SuiteHealth; o
             className="flex shrink-0 cursor-pointer items-center gap-1.5 bg-primary px-2 py-1 font-mono text-4xs font-bold uppercase tracking-widest text-background hover:bg-primary-ink"
           >
             <WrenchIcon size={11} weight="fill" />
-            Fix it
+            立即修复
           </button>
         )}
       </div>
@@ -64,8 +64,8 @@ export function SuiteHealthTooltip({ health, onFixIt }: { health: SuiteHealth; o
       </div>
 
       <div className="flex flex-col gap-3 px-3.5 py-3">
-        <SuiteHealthFactorList title="Raises it" sign="+" tone="text-status-success" items={SUITE_HEALTH_RAISES} />
-        <SuiteHealthFactorList title="Lowers it" sign="−" tone="text-status-critical" items={SUITE_HEALTH_LOWERS} />
+        <SuiteHealthFactorList title="提升因素" sign="+" tone="text-status-success" items={SUITE_HEALTH_RAISES} />
+        <SuiteHealthFactorList title="降低因素" sign="−" tone="text-status-critical" items={SUITE_HEALTH_LOWERS} />
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-border-dim bg-surface-base px-3.5 py-2.5">
@@ -78,7 +78,7 @@ export function SuiteHealthTooltip({ health, onFixIt }: { health: SuiteHealth; o
           rel="noreferrer"
           className="shrink-0 font-mono text-3xs text-primary-ink hover:underline"
         >
-          how it works →
+          计算说明 →
         </a>
       </div>
     </div>
@@ -126,7 +126,7 @@ function SuiteHealthCardContent() {
         <TooltipTrigger
           render={
             <div
-              aria-label="Suite health"
+              aria-label="用例集健康度"
               className="flex cursor-default items-center gap-5 border border-border-dim bg-surface-base px-4 py-2.5 transition-colors hover:border-border-mid"
             />
           }
@@ -134,7 +134,7 @@ function SuiteHealthCardContent() {
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex items-center gap-2">
               <span className="font-mono text-3xs font-semibold uppercase tracking-widest text-text-secondary">
-                Suite health
+                用例集健康度
               </span>
               <SuiteHealthPill health={health} />
             </div>

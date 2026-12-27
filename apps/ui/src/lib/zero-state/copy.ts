@@ -1,7 +1,7 @@
 import type { ZeroStateStep } from "@autonoma/blacklight";
 
 /** `suiteHealthFooter` imports this, so the sidebar meter and the page panels cannot word the same state twice. */
-export const WAITING_FOR_FIRST_PULL_REQUEST = "Waiting for your first pull request";
+export const WAITING_FOR_FIRST_PULL_REQUEST = "等待首次拉取请求";
 
 export const ZERO_SURFACES = [
     "main_problems_rail",
@@ -36,22 +36,21 @@ interface SurfaceCopy {
 export const SURFACE_COPY: Record<ZeroSurface, SurfaceCopy> = {
     main_problems_rail: {
         zero: {
-            title: "Nothing has been checked yet.",
-            description: "It lists what the agent found on main and could not explain away, most severe first.",
+            title: "尚未执行过检查。",
+            description: "这里会按严重程度从高到低列出智能体在主分支上发现的未解释问题。",
         },
-        empty: { title: "No unresolved problems" },
+        empty: { title: "暂无未解决问题" },
     },
 
     main_checkpoints: {
         zero: {
-            title: "Main has never been checked.",
+            title: "主分支尚未执行过检查。",
             description:
-                "Checkpoints are recorded when the agent runs against a commit. Main gets one when a pull request merges, and one whenever you ask for a run on main.",
+                "智能体针对某次提交运行后会产生检查点。拉取请求合并到主分支，或在主分支上手动触发运行时，都会生成检查点。",
         },
         empty: {
-            title: "No checkpoints on main yet.",
-            description:
-                "Runs so far have all been on pull-request branches. Main gets a checkpoint when one of them merges.",
+            title: "主分支暂无检查点。",
+            description: "目前的运行均发生在拉取请求分支上，合并后主分支才会记录检查点。",
         },
     },
 
@@ -59,36 +58,34 @@ export const SURFACE_COPY: Record<ZeroSurface, SurfaceCopy> = {
         // Not activity-gated: a fully set-up application always has tests, so an empty tree means they were
         // deleted rather than never generated. Both readings are therefore about content, not about history.
         zero: {
-            title: "This suite has no tests.",
-            description:
-                "The planner writes your suite by reading your codebase. Run it again to regenerate it, or add a folder and write one by hand.",
+            title: "该用例集暂无测试用例。",
+            description: "规划器会读取代码库并生成用例集。重新运行即可重新生成，也可以新建文件夹手动编写。",
         },
-        empty: { title: "This suite has no tests." },
+        empty: { title: "该用例集暂无测试用例。" },
     },
 
     scenarios_endpoint: {
         zero: {
-            title: "No Environment Factory endpoint configured.",
-            description:
-                "Scenarios are the test data each run starts from. Autonoma discovers them by calling one endpoint in your backend.",
+            title: "尚未配置环境工厂端点。",
+            description: "测试场景是每次运行所依赖的初始测试数据。Autonoma 通过调用后端的单个端点来发现它们。",
             steps: [
-                { label: "Add the SDK endpoint to your application." },
-                { label: "Point Autonoma at its URL and signing secret." },
-                { label: "Autonoma discovers your scenarios and seeds fresh data before every run." },
+                { label: "在应用中接入 SDK 端点。" },
+                { label: "在 Autonoma 中配置端点 URL 与签名密钥。" },
+                { label: "Autonoma 会自动发现测试场景，并在每次运行前准备全新数据。" },
             ],
         },
         empty: {
-            title: "No scenarios discovered yet.",
-            description: "Autonoma calls your endpoint and lists what it returns.",
+            title: "尚未发现测试场景。",
+            description: "Autonoma 会调用你的端点并列出返回的场景。",
         },
     },
 
     pr_checkpoints: {
         zero: {
-            title: "No run has finished for this pull request yet.",
-            description: "The verdict is posted as a comment on the pull request when it does.",
+            title: "该拉取请求尚无已完成的运行。",
+            description: "运行完成后，结论会自动以评论形式发布到该拉取请求。",
         },
-        empty: { title: "No findings were recorded for this checkpoint." },
+        empty: { title: "该检查点未记录任何问题。" },
     },
 };
 

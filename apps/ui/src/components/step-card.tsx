@@ -23,12 +23,12 @@ export function StepCard({ order, params, interaction, screenshotBefore, screens
               {screenshot != null ? (
                 <ScreenshotLightbox
                   src={screenshot}
-                  alt={`Step ${order} screenshot`}
+                  alt={`第 ${order} 步截图`}
                   className="w-full h-full object-cover"
                 />
               ) : (
                 <div className="flex items-center justify-center h-full min-h-24 text-xs text-gray-400">
-                  No screenshot
+                  暂无截图
                 </div>
               )}
             </div>

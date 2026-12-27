@@ -20,14 +20,14 @@ export function toGenerationBadgeVariant(status: Generation["status"]) {
 export function toGenerationStatusLabel(status: Generation["status"]) {
     switch (status) {
         case "success":
-            return "Passed";
+            return "通过";
         case "failed":
-            return "Failed";
+            return "失败";
         case "running":
-            return "Running";
+            return "运行中";
         case "queued":
-            return "Queued";
+            return "排队中";
         case "pending":
-            return "Pending";
+            return "等待中";
     }
 }

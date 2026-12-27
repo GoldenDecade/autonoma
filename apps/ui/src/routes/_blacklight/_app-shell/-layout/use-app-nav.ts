@@ -31,7 +31,7 @@ export interface AppNav {
     billing?: AppNavItem;
 }
 
-const ADMIN_SECTIONS: AppNavItem[] = [{ icon: ShieldCheckIcon, label: "Admin", href: "/admin", exact: true }];
+const ADMIN_SECTIONS: AppNavItem[] = [{ icon: ShieldCheckIcon, label: "管理后台", href: "/admin", exact: true }];
 
 const EMPTY_NAV: AppNav = { scope: "none", sections: [] };
 
@@ -64,25 +64,25 @@ export function useAppNav(): AppNav {
     const base = `/app/${params.appSlug}`;
 
     const sections: AppNavItem[] = [
-        { icon: HouseIcon, label: "Home", href: `${base}/pull-requests` },
-        { icon: BugIcon, label: "Tests", href: `${base}/tests` },
-        { icon: PlayCircleIcon, label: "Runs", href: `${base}/runs` },
+        { icon: HouseIcon, label: "首页", href: `${base}/pull-requests` },
+        { icon: BugIcon, label: "测试用例", href: `${base}/tests` },
+        { icon: PlayCircleIcon, label: "运行记录", href: `${base}/runs` },
     ];
 
     // App admin is a destination inside this application, so it sits beside the other two rather than in the
     // account menu - the rail carried it in the navigation for the same reason. `isAdmin` is false for every
     // customer, so nobody outside Autonoma ever renders a third tab.
     if (isAdmin) {
-        sections.push({ icon: ShieldCheckIcon, label: "App admin", href: `${base}/admin` });
+        sections.push({ icon: ShieldCheckIcon, label: "应用管理", href: `${base}/admin` });
     }
 
     return {
         scope: "application",
         sections,
-        settings: { icon: GearSixIcon, label: "Settings", href: `${base}/settings` },
+        settings: { icon: GearSixIcon, label: "设置", href: `${base}/settings` },
         // Billing is a destination inside settings rather than a route of its own (#2130), so the menu points
         // at the page that actually exists - it is still listed separately because someone hunting for an
         // invoice looks for the word, not for Settings.
-        billing: { icon: CreditCardIcon, label: "Credits and billing", href: `${base}/settings/billing` },
+        billing: { icon: CreditCardIcon, label: "额度与账单", href: `${base}/settings/billing` },
     };
 }

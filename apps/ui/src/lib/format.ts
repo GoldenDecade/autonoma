@@ -9,9 +9,9 @@ export function formatDuration(ms: number | null | undefined): string {
     const seconds = totalSeconds % 60;
 
     const parts: string[] = [];
-    if (hours > 0) parts.push(`${hours}h`);
-    if (minutes > 0) parts.push(`${minutes}m`);
-    if (seconds > 0 || parts.length === 0) parts.push(`${seconds}s`);
+    if (hours > 0) parts.push(`${hours}时`);
+    if (minutes > 0) parts.push(`${minutes}分`);
+    if (seconds > 0 || parts.length === 0) parts.push(`${seconds}秒`);
 
     return parts.join(" ");
 }
@@ -24,7 +24,7 @@ export function formatMicrodollars(microdollars: number): string {
 
 /** Format a date to a human-readable string. */
 export function formatDate(date: Date) {
-    return date.toLocaleString(undefined, {
+    return date.toLocaleString("zh-CN", {
         month: "short",
         day: "numeric",
         hour: "2-digit",
@@ -39,9 +39,9 @@ export function formatRelativeTime(date: Date): string {
     const diffMinutes = Math.floor(diffSeconds / 60);
     const diffHours = Math.floor(diffMinutes / 60);
     const diffDays = Math.floor(diffHours / 24);
-    if (diffSeconds < 60) return "just now";
-    if (diffMinutes < 60) return `${diffMinutes}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 30) return `${diffDays}d ago`;
-    return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    if (diffSeconds < 60) return "刚刚";
+    if (diffMinutes < 60) return `${diffMinutes}分钟前`;
+    if (diffHours < 24) return `${diffHours}小时前`;
+    if (diffDays < 30) return `${diffDays}天前`;
+    return date.toLocaleDateString("zh-CN", { month: "short", day: "numeric", year: "numeric" });
 }

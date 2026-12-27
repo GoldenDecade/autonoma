@@ -14,9 +14,9 @@ import type { ScenarioInstanceDebug, SnapshotDebug, WebhookCallDebug } from "./t
 import { WebhookCallCard } from "./webhook-call-card";
 
 function formatTimestamp(value: string | undefined): string {
-  if (value == null) return "—";
+  if (value == null) return "-";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return formatDate(d);
 }
 
@@ -28,11 +28,11 @@ interface EnvironmentSectionProps {
 
 export function EnvironmentSection({ deploymentUrl, scenarioName, snapshot }: EnvironmentSectionProps) {
   return (
-    <DebugSection icon={<GlobeIcon size={12} className="text-text-tertiary" />} title="Environment">
+    <DebugSection icon={<GlobeIcon size={12} className="text-text-secondary" />} title="运行环境">
       <div className="space-y-2">
         {deploymentUrl != null && (
           <div className="flex items-center gap-2">
-            <span className="font-mono text-3xs text-text-tertiary">URL</span>
+            <span className="font-mono text-3xs text-text-secondary">URL</span>
             <PreviewLink
               url={deploymentUrl}
               className="flex min-w-0 items-center gap-1 truncate font-mono text-xs text-primary-ink hover:underline"
@@ -44,13 +44,13 @@ export function EnvironmentSection({ deploymentUrl, scenarioName, snapshot }: En
         )}
         {scenarioName != null && (
           <div className="flex items-center gap-2">
-            <span className="font-mono text-3xs text-text-tertiary">Scenario</span>
+            <span className="font-mono text-3xs text-text-secondary">测试场景</span>
             <span className="font-mono text-xs text-text-secondary">{scenarioName}</span>
           </div>
         )}
         {snapshot != null && (
           <div className="flex items-center gap-2">
-            <span className="font-mono text-3xs text-text-tertiary">Snapshot</span>
+            <span className="font-mono text-3xs text-text-secondary">快照</span>
             <span className="font-mono text-xs text-text-secondary">{snapshot.branchName}</span>
             <SnapshotStatusBadge status={snapshot.status} />
           </div>
@@ -67,11 +67,11 @@ interface AuthenticationSectionProps {
 export function AuthenticationSection({ auth }: AuthenticationSectionProps) {
   if (auth.cookieNames.length === 0 && auth.headerKeys.length === 0) return null;
   return (
-    <DebugSection icon={<KeyIcon size={12} className="text-text-tertiary" />} title="Authentication">
+    <DebugSection icon={<KeyIcon size={12} className="text-text-secondary" />} title="鉴权信息">
       <div className="space-y-3">
         {auth.cookieNames.length > 0 && (
           <div>
-            <span className="flex items-center gap-1.5 font-mono text-3xs text-text-tertiary">
+            <span className="flex items-center gap-1.5 font-mono text-3xs text-text-secondary">
               <FingerprintIcon size={10} />
               Cookies ({auth.cookieNames.length})
             </span>
@@ -80,8 +80,8 @@ export function AuthenticationSection({ auth }: AuthenticationSectionProps) {
         )}
         {auth.headerKeys.length > 0 && (
           <div>
-            <span className="flex items-center gap-1.5 font-mono text-3xs text-text-tertiary">
-              Headers ({auth.headerKeys.length})
+            <span className="flex items-center gap-1.5 font-mono text-3xs text-text-secondary">
+              请求头 ({auth.headerKeys.length})
             </span>
             <NameList names={auth.headerKeys} />
           </div>
@@ -106,11 +106,11 @@ function NameList({ names }: { names: string[] }) {
 export function VariablesSection({ variables }: { variables: Record<string, unknown> }) {
   if (Object.keys(variables).length === 0) return null;
   return (
-    <DebugSection icon={<Function size={12} className="text-text-tertiary" />} title="Variables">
+    <DebugSection icon={<Function size={12} className="text-text-secondary" />} title="变量">
       <div className="space-y-1">
         {Object.entries(variables).map(([key, value]) => (
           <div key={key} className="flex items-start gap-2 rounded bg-surface-base px-2 py-1">
-            <span className="shrink-0 font-mono text-3xs text-text-tertiary">{key}</span>
+            <span className="shrink-0 font-mono text-3xs text-text-secondary">{key}</span>
             <span className="font-mono text-xs text-text-secondary">
               {typeof value === "object" && value != null ? JSON.stringify(value) : String(value ?? "")}
             </span>
@@ -128,14 +128,14 @@ export function ScenarioSetupSection({ instance }: { instance: ScenarioInstanceD
       : undefined;
   return (
     <DebugSection
-      icon={<BroadcastIcon size={12} className="text-text-tertiary" />}
-      title="Scenario Setup"
+      icon={<BroadcastIcon size={12} className="text-text-secondary" />}
+      title="测试场景初始化"
       badge={<ScenarioStatusBadge status={instance.status} />}
     >
       <div className="space-y-2">
-        <Row label="Up" value={formatTimestamp(instance.upAt)} />
-        {instance.downAt != null && <Row label="Down" value={formatTimestamp(instance.downAt)} />}
-        {duration != null && <Row label="Duration" value={formatDuration(duration)} />}
+        <Row label="启动时间" value={formatTimestamp(instance.upAt)} />
+        {instance.downAt != null && <Row label="销毁时间" value={formatTimestamp(instance.downAt)} />}
+        {duration != null && <Row label="耗时" value={formatDuration(duration)} />}
         {instance.lastError != null && (
           <div className="flex items-start gap-2 rounded border border-status-critical/20 bg-status-critical/5 px-2 py-1.5">
             <WarningIcon size={12} className="shrink-0 text-status-critical" />
@@ -150,7 +150,7 @@ export function ScenarioSetupSection({ instance }: { instance: ScenarioInstanceD
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="font-mono text-3xs text-text-tertiary">{label}</span>
+      <span className="font-mono text-3xs text-text-secondary">{label}</span>
       <span className="font-mono text-xs text-text-secondary">{value}</span>
     </div>
   );
@@ -160,8 +160,8 @@ export function WebhookCallsSection({ calls }: { calls: WebhookCallDebug[] }) {
   if (calls.length === 0) return null;
   return (
     <DebugSection
-      icon={<WebhooksLogoIcon size={12} className="text-text-tertiary" />}
-      title={`Webhook Calls (${calls.length})`}
+      icon={<WebhooksLogoIcon size={12} className="text-text-secondary" />}
+      title={`Webhook 调用 (${calls.length})`}
     >
       <div className="space-y-2">
         {calls.map((call) => (
@@ -183,14 +183,14 @@ export function WebhookCallsSection({ calls }: { calls: WebhookCallDebug[] }) {
 
 export function ConversationSection({ url }: { url: string }) {
   return (
-    <DebugSection icon={<ArrowSquareOutIcon size={12} className="text-text-tertiary" />} title="Conversation">
+    <DebugSection icon={<ArrowSquareOutIcon size={12} className="text-text-secondary" />} title="对话记录">
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-1.5 font-mono text-xs text-primary-ink hover:underline"
       >
-        View conversation JSON
+        查看对话 JSON
         <ArrowSquareOutIcon size={10} />
       </a>
     </DebugSection>

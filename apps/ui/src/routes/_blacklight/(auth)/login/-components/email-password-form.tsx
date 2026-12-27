@@ -33,7 +33,7 @@ function useEmailAuth() {
       const data = (await res.json()) as { error?: { message?: string } };
 
       if (!res.ok) {
-        throw new Error(data.error?.message ?? "Authentication failed");
+        throw new Error(data.error?.message ?? "认证失败");
       }
 
       // Full reload so the fresh session is picked up from scratch, landing on the organization
@@ -43,8 +43,8 @@ function useEmailAuth() {
       setIsPending(false);
       toastManager.add({
         type: "critical",
-        title: mode === "signin" ? "Sign in failed" : "Sign up failed",
-        description: err instanceof Error ? err.message : "Something went wrong. Please try again.",
+        title: mode === "signin" ? "登录失败" : "注册失败",
+        description: err instanceof Error ? err.message : "发生错误，请重试。",
       });
     }
   };
@@ -61,7 +61,7 @@ export function EmailPasswordForm() {
     <form onSubmit={submit} className="flex w-full flex-col gap-3">
       <Input
         type="email"
-        placeholder="Email"
+        placeholder="邮箱"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         disabled={isPending}
@@ -69,7 +69,7 @@ export function EmailPasswordForm() {
       />
       <Input
         type="password"
-        placeholder="Password"
+        placeholder="密码"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         disabled={isPending}
@@ -77,14 +77,14 @@ export function EmailPasswordForm() {
       />
       <Button type="submit" variant="outline" size="lg" className="w-full gap-2" disabled={isPending}>
         {isPending && <BrailleSpinner animation="braille" size="sm" />}
-        <span>{isPending ? "..." : isSignUp ? "Sign up" : "Sign in"}</span>
+        <span>{isPending ? "..." : isSignUp ? "注册" : "登录"}</span>
       </Button>
       <button
         type="button"
-        className="text-center font-mono text-xs text-text-tertiary underline-offset-2 hover:underline"
+        className="text-center font-mono text-xs text-text-secondary underline-offset-2 hover:underline"
         onClick={() => setMode(isSignUp ? "signin" : "signup")}
       >
-        {isSignUp ? "Already have an account? Sign in" : "No account? Sign up"}
+        {isSignUp ? "已有账号？去登录" : "没有账号？去注册"}
       </button>
     </form>
   );

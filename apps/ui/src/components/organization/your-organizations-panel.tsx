@@ -31,8 +31,8 @@ import { useState } from "react";
 
 /** Why leaving is refused, in the words the person reading it needs. */
 const LEAVE_BLOCKED_COPY: Record<NonNullable<MyOrganization["leaveBlockedReason"]>, string> = {
-  "last-organization": "This is your only organization. Join another one before leaving this one.",
-  "last-member": "You're the last member. Invite someone else first, or nobody could reach its applications.",
+  "last-organization": "这是你唯一的组织，请先加入其他组织后再退出。",
+  "last-member": "你是该组织最后一名成员。请先邀请其他人，以免无人能够访问其应用。",
 };
 
 /**
@@ -46,11 +46,11 @@ export function YourOrganizationsPanel() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Your organizations</PanelTitle>
+        <PanelTitle>我的组织</PanelTitle>
       </PanelHeader>
       <PanelBody>
         <p className="mb-4 text-xs text-text-secondary">
-          Whichever you switch to is remembered, so signing in again brings you back to it.
+          系统会记住你最近切换的组织，下次登录时自动进入。
         </p>
         <div className="divide-y divide-border-dim">
           {organizations.map((organization) => (
@@ -66,7 +66,7 @@ export function YourOrganizationsPanelSkeleton() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Your organizations</PanelTitle>
+        <PanelTitle>我的组织</PanelTitle>
       </PanelHeader>
       <PanelBody>
         <div className="flex flex-col gap-3">
@@ -90,21 +90,19 @@ function OrganizationRow({ organization }: { organization: MyOrganization }) {
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex items-center gap-2 truncate text-sm font-medium text-text-primary">
           {organization.name}
-          {organization.isActive && <Badge variant="outline">Current</Badge>}
+          {organization.isActive && <Badge variant="outline">当前</Badge>}
         </span>
         <div className="flex items-center gap-3 font-mono text-3xs text-text-secondary">
-          <span>{organization.memberCount === 1 ? "1 member" : `${organization.memberCount} members`}</span>
-          <span>
-            {organization.applicationCount === 1 ? "1 application" : `${organization.applicationCount} applications`}
-          </span>
-          <span>Joined {new Date(organization.joinedAt).toLocaleDateString()}</span>
+          <span>{organization.memberCount} 名成员</span>
+          <span>{organization.applicationCount} 个应用</span>
+          <span>加入于 {new Date(organization.joinedAt).toLocaleDateString("zh-CN")}</span>
         </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
         {organization.isActive && (
           <Button variant="outline" size="sm" onClick={() => setRenameOpen(true)}>
-            Rename
+            重命名
           </Button>
         )}
         {!organization.isActive && (
@@ -114,7 +112,7 @@ function OrganizationRow({ organization }: { organization: MyOrganization }) {
             disabled={switchOrganization.isPending}
             onClick={() => switchOrganization.mutate({ organizationId: organization.id })}
           >
-            Switch to
+            切换至此
           </Button>
         )}
         <LeaveButton blockedReason={blockedReason} onClick={() => setLeaveOpen(true)} />
@@ -152,7 +150,7 @@ function LeaveButton({
   if (blockedReason == null) {
     return (
       <Button variant="ghost" size="sm" onClick={onClick}>
-        Leave
+        退出
       </Button>
     );
   }
@@ -162,7 +160,7 @@ function LeaveButton({
       <TooltipTrigger
         render={
           <Button variant="ghost" size="sm" disabled>
-            Leave
+            退出
           </Button>
         }
       />
@@ -191,20 +189,19 @@ function LeaveOrganizationDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Leave {organizationName}?</DialogTitle>
+          <DialogTitle>退出「{organizationName}」？</DialogTitle>
           <DialogDescription>
-            You'll lose access to its {applicationCount === 1 ? "1 application" : `${applicationCount} applications`}.
-            Its other members keep theirs, and they can invite you back.
+            你将失去其 {applicationCount} 个应用的访问权限，其他成员不受影响且仍可重新邀请你加入。
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button
             variant="destructive"
             disabled={leaveOrganization.isPending}
             onClick={() => leaveOrganization.mutate({ organizationId }, { onSuccess: () => onOpenChange(false) })}
           >
-            {leaveOrganization.isPending ? "Leaving..." : "Leave"}
+            {leaveOrganization.isPending ? "退出中..." : "退出"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -237,18 +234,18 @@ function RenameOrganizationDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Rename organization</DialogTitle>
-          <DialogDescription>This is what everyone in the organization sees.</DialogDescription>
+          <DialogTitle>重命名组织</DialogTitle>
+          <DialogDescription>该名称会展示给组织内的所有成员。</DialogDescription>
         </DialogHeader>
         <DialogBody>
           <div className="flex flex-col gap-2">
             <Label htmlFor="org-name" className="font-mono text-2xs uppercase tracking-widest text-text-secondary">
-              Name
+              名称
             </Label>
             <Input
               id="org-name"
               value={name}
-              placeholder="Acme Inc."
+              placeholder="例如：微境健康"
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") submit();
@@ -257,9 +254,9 @@ function RenameOrganizationDialog({
           </div>
         </DialogBody>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button onClick={submit} disabled={trimmed.length === 0 || renameOrganization.isPending}>
-            {renameOrganization.isPending ? "Saving..." : "Save"}
+            {renameOrganization.isPending ? "保存中..." : "保存"}
           </Button>
         </DialogFooter>
       </DialogContent>

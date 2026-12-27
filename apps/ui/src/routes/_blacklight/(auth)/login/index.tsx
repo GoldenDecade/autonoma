@@ -41,9 +41,9 @@ interface SocialProviderPresentation {
 
 // Presentation only - which of these are offered is the server's call, not this map's.
 const SOCIAL_PROVIDER_PRESENTATION: Record<SocialProvider, SocialProviderPresentation> = {
-  google: { label: "Continue with Google", icon: <Google /> },
-  github: { label: "Continue with GitHub", icon: <GithubLogoIcon weight="fill" className="size-4" /> },
-  microsoft: { label: "Continue with Microsoft", icon: <Microsoft /> },
+  google: { label: "使用 Google 登录", icon: <Google /> },
+  github: { label: "使用 GitHub 登录", icon: <GithubLogoIcon weight="fill" className="size-4" /> },
+  microsoft: { label: "使用 Microsoft 登录", icon: <Microsoft /> },
 };
 
 const LAST_SOCIAL_PROVIDER_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
@@ -98,8 +98,8 @@ function orderByLastUsed(
 function signInFailedToast() {
   toastManager.add({
     type: "critical",
-    title: "Sign in failed",
-    description: "Something went wrong. Please try again.",
+    title: "登录失败",
+    description: "发生错误，请重试。",
   });
 }
 
@@ -183,8 +183,8 @@ function useErrorFromSearch() {
 
     toastManager.add({
       type: "critical",
-      title: "Sign in failed",
-      description: "Something went wrong. Please try again.",
+      title: "登录失败",
+      description: "发生错误，请重试。",
     });
 
     void navigate({ search: (prev) => ({ ...prev, error: undefined }), replace: true });
@@ -212,10 +212,10 @@ function SocialSignInButton({ provider, pendingProvider, isLastUsed, onSignIn }:
       disabled={pendingProvider != null}
     >
       {isPending ? <BrailleSpinner animation="braille" size="sm" /> : icon}
-      <span>{isPending ? "Signing in..." : label}</span>
+      <span>{isPending ? "正在登录..." : label}</span>
       {isLastUsed && !isPending && (
         <Badge variant="outline" className="ml-auto font-mono text-4xs uppercase tracking-wider">
-          Last used
+          上次使用
         </Badge>
       )}
     </Button>
@@ -267,7 +267,7 @@ function OidcSignInButton({
       disabled={isPending}
     >
       {isPending ? <BrailleSpinner animation="braille" size="sm" /> : <ShieldCheck className="size-4" />}
-      <span>{isPending ? "Signing in..." : provider.name}</span>
+      <span>{isPending ? "正在登录..." : provider.name}</span>
     </Button>
   );
 }
@@ -276,7 +276,7 @@ function AuthDivider() {
   return (
     <div className="flex items-center gap-3 py-1">
       <span className="h-px flex-1 bg-border-dim" />
-      <span className="font-mono text-3xs uppercase tracking-wider text-text-secondary">or</span>
+      <span className="font-mono text-3xs uppercase tracking-wider text-text-secondary">或</span>
       <span className="h-px flex-1 bg-border-dim" />
     </div>
   );
@@ -350,10 +350,10 @@ function LoginPage() {
 
       <div className="relative z-30 flex w-full max-w-md flex-col items-center px-6">
         <h1 className="text-center text-3xl font-medium tracking-tight text-text-primary">
-          Set up your AI testing agent
+          配置你的 AI 测试智能体
         </h1>
         <p className="mt-3 text-center font-mono text-sm text-text-secondary">
-          Sign in to connect your app and let AI agents automatically find bugs - no test scripts required.
+          登录并接入应用，让 AI 智能体自动发现缺陷，无需编写测试脚本。
         </p>
 
         <div className="mt-8 flex w-full flex-col gap-3">
@@ -377,7 +377,7 @@ function LoginPage() {
         </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-2">
-          {["AI-powered", "Zero scripts", "Self-healing"].map((item) => (
+          {["AI 驱动", "零脚本", "自愈能力"].map((item) => (
             <Badge key={item} variant="outline" className="font-mono text-3xs uppercase tracking-wider">
               {item}
             </Badge>

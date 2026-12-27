@@ -9,9 +9,9 @@ import { SUITE_HEALTH_PRESENTATION } from "lib/suite-health/copy";
 import { Suspense, useState } from "react";
 
 const KIND_LABEL: Record<SuiteHealthFixKind, string> = {
-  bug: "bug",
-  environment: "environment",
-  scenario: "test data",
+  bug: "缺陷",
+  environment: "环境",
+  scenario: "测试数据",
 };
 
 interface FixDialogProps {
@@ -65,8 +65,8 @@ function FixDialogShell({ health, open, onOpenChange, children }: FixDialogProps
     <ConnectAgentDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Put the suite back in order"
-      description={`Suite health is ${label} (${health.rank}/5). Hand the unresolved failures to your coding agent - it reads each one through the Autonoma MCP and fixes it wherever the fix lives.`}
+      title="修复用例集健康度"
+      description={`当前用例集健康度为「${label}」（${health.rank}/5）。将未解决的失败项交给编程智能体处理 - 它会通过 Autonoma MCP 逐项读取并在对应位置修复。`}
       // The real prompt here runs to a few hundred words naming every affected pull
       // request, so it stays behind the copy button rather than being inlined into a
       // launch command nobody could read. The short sentence gets the agent started;
@@ -92,8 +92,7 @@ function CopyPrompt({ plan }: { plan: SuiteHealthFixPlan }) {
   if (plan.totalIssues === 0) {
     return (
       <>
-        Nothing is waiting on a decision right now, so there is no backlog to hand over. Suite health climbs on its own
-        as more pull requests run.
+        当前没有待处理的失败项，无需移交修复。随着更多拉取请求运行，用例集健康度会自动回升。
       </>
     );
   }
@@ -104,8 +103,7 @@ function CopyPrompt({ plan }: { plan: SuiteHealthFixPlan }) {
 
   return (
     <>
-      Then paste this into your agent. It describes {describeFindings(plan)} and tells the agent where each fix lives -
-      only one of the three kinds is a change to your code.
+      随后将下方提示词粘贴到你的智能体中。其中汇总了 {describeFindings(plan)}，并指明了每项修复应落在何处 - 只有其中一类需要修改业务代码。
       {/* `flex w-fit` over the variant's `inline-flex`: the step renders its content inside a paragraph, and an
           inline button lands mid-sentence at whatever point the text happens to wrap. */}
       <Button
@@ -115,7 +113,7 @@ function CopyPrompt({ plan }: { plan: SuiteHealthFixPlan }) {
         className="mt-3 flex w-fit gap-1.5 font-mono text-3xs font-bold uppercase tracking-wider"
       >
         {copied ? <CheckIcon weight="bold" /> : <CopyIcon weight="bold" />}
-        {copied ? "Copied" : "Copy prompt"}
+        {copied ? "已复制" : "复制提示词"}
       </Button>
     </>
   );
@@ -137,10 +135,8 @@ function describeFindings(plan: SuiteHealthFixPlan): string {
     .filter((kind) => plan.byKind[kind] > 0)
     .sort((a, b) => plan.byKind[b] - plan.byKind[a]);
 
-  const count = `${plan.truncated ? "at least " : ""}${plan.totalIssues} unresolved ${
-    plan.totalIssues === 1 ? "finding" : "findings"
-  }`;
+  const count = `${plan.truncated ? "至少 " : ""}${plan.totalIssues} 个未解决问题`;
   if (present.length === 0) return count;
 
-  return `${count} (${present.map((kind) => `${plan.byKind[kind]} ${KIND_LABEL[kind]}`).join(", ")})`;
+  return `${count}（${present.map((kind) => `${plan.byKind[kind]} 个${KIND_LABEL[kind]}`).join("、")}）`;
 }

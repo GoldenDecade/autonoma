@@ -6,7 +6,7 @@ interface StepOutputDisplayProps {
 }
 
 function renderValue(value: unknown): React.ReactNode {
-  if (value == null) return <span className="text-text-tertiary">null</span>;
+  if (value == null) return <span className="text-text-secondary">null</span>;
   if (typeof value === "string")
     return <span className="whitespace-pre-wrap break-words text-text-secondary">{value}</span>;
   if (typeof value === "number") return <span className="font-mono text-text-secondary">{value}</span>;
@@ -17,7 +17,7 @@ function renderValue(value: unknown): React.ReactNode {
       </span>
     );
   if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="text-text-tertiary">[]</span>;
+    if (value.length === 0) return <span className="text-text-secondary">[]</span>;
     return (
       <ul className="ml-2 list-disc space-y-0.5">
         {value.map((item, i) => (
@@ -30,7 +30,7 @@ function renderValue(value: unknown): React.ReactNode {
   }
   if (typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>);
-    if (entries.length === 0) return <span className="text-text-tertiary">{"{}"}</span>;
+    if (entries.length === 0) return <span className="text-text-secondary">{"{}"}</span>;
     return (
       <div className="ml-2 space-y-0.5">
         {entries.map(([k, v]) => (
@@ -45,7 +45,7 @@ function renderValue(value: unknown): React.ReactNode {
 function KeyValueRow({ label, value }: { label: string; value: unknown }) {
   return (
     <div className="flex items-start gap-2">
-      <span className="shrink-0 font-mono text-3xs text-text-tertiary">{label}</span>
+      <span className="shrink-0 font-mono text-3xs text-text-secondary">{label}</span>
       <span className="min-w-0 break-words text-xs">{renderValue(value)}</span>
     </div>
   );
@@ -63,10 +63,10 @@ export function StepOutputDisplay({ output }: StepOutputDisplayProps) {
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((prev) => !prev)}
-        className="flex items-center gap-1.5 font-mono text-3xs text-text-tertiary transition-colors hover:text-text-secondary"
+        className="flex items-center gap-1.5 font-mono text-3xs text-text-secondary transition-colors hover:text-text-primary"
       >
         <CaretDownIcon size={10} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
-        Step output
+        步骤输出
       </button>
       {expanded && (
         <div className="mt-2 space-y-1.5 rounded bg-surface-base p-2">

@@ -26,8 +26,8 @@ const ARCHITECTURES: { value: Architecture; label: string }[] = [
 ];
 
 const VIEWPORT_PRESETS: { value: ViewportPreset; label: string; dimensions: string }[] = [
-  { value: "desktop", label: "Desktop", dimensions: "1920x1080" },
-  { value: "mobile", label: "Mobile H5", dimensions: "390x844" },
+  { value: "desktop", label: "桌面端", dimensions: "1920x1080" },
+  { value: "mobile", label: "移动端 H5", dimensions: "390x844" },
 ];
 
 const ACCEPTED_PACKAGE_EXTENSIONS = ".apk,.app,.ipa";
@@ -150,8 +150,8 @@ export function CreateApplicationDialog({ open, onOpenChange, onCreated }: Creat
       <DialogBackdrop />
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New application</DialogTitle>
-          <DialogDescription>Create a new application to start testing.</DialogDescription>
+          <DialogTitle>新建应用</DialogTitle>
+          <DialogDescription>创建一个新应用并开始测试。</DialogDescription>
         </DialogHeader>
 
         <form
@@ -163,18 +163,18 @@ export function CreateApplicationDialog({ open, onOpenChange, onCreated }: Creat
         >
           <DialogBody className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="create-app-name">Name</Label>
+              <Label htmlFor="create-app-name">名称</Label>
               <Input
                 id="create-app-name"
                 value={name}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                placeholder="My application"
+                placeholder="我的应用"
                 autoFocus
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label>Platform</Label>
+              <Label>平台</Label>
               <div className="flex gap-2">
                 {ARCHITECTURES.map(({ value, label }) => (
                   <Button
@@ -203,7 +203,7 @@ export function CreateApplicationDialog({ open, onOpenChange, onCreated }: Creat
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label>Viewport preset</Label>
+                  <Label>视口预设</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {VIEWPORT_PRESETS.map((preset) => {
                       const isSelected = viewportPreset === preset.value;
@@ -233,7 +233,7 @@ export function CreateApplicationDialog({ open, onOpenChange, onCreated }: Creat
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="create-app-file">Upload file (S3 URI, optional)</Label>
+                  <Label htmlFor="create-app-file">上传文件（S3 URI，可选）</Label>
                   <Input
                     id="create-app-file"
                     value={file}
@@ -245,7 +245,7 @@ export function CreateApplicationDialog({ open, onOpenChange, onCreated }: Creat
             ) : (
               <>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="create-app-package">Package file</Label>
+                  <Label htmlFor="create-app-package">安装包文件</Label>
                   <input
                     ref={fileInputRef}
                     id="create-app-package"
@@ -263,22 +263,22 @@ export function CreateApplicationDialog({ open, onOpenChange, onCreated }: Creat
                       disabled={isUploading}
                       aria-label="create-application-select-package"
                     >
-                      {isUploading ? "Uploading..." : "Choose file"}
+                      {isUploading ? "上传中..." : "选择文件"}
                     </Button>
                     <span className="text-text-secondary truncate text-sm">
                       {isUploading && selectedFileName}
-                      {isUploadFailed && "Upload failed - try again"}
+                      {isUploadFailed && "上传失败，请重试"}
                       {!isUploading && !isUploadFailed && packageUrl.length > 0 && selectedFileName}
                       {!isUploading &&
                         !isUploadFailed &&
                         packageUrl.length === 0 &&
                         selectedFileName.length === 0 &&
-                        "No file selected"}
+                        "未选择文件"}
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="create-app-photo">Photo (S3 URI)</Label>
+                  <Label htmlFor="create-app-photo">应用图标（S3 URI）</Label>
                   <Input
                     id="create-app-photo"
                     value={photo}
@@ -292,13 +292,13 @@ export function CreateApplicationDialog({ open, onOpenChange, onCreated }: Creat
         </form>
 
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" aria-label="create-application-cancel" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" aria-label="create-application-cancel" />}>取消</DialogClose>
           <Button
             onClick={handleCreate}
             disabled={createApplication.isPending || isUploading || !isValid}
             aria-label="create-application-submit"
           >
-            {createApplication.isPending ? "Creating..." : "Create"}
+            {createApplication.isPending ? "创建中..." : "创建"}
           </Button>
         </DialogFooter>
       </DialogContent>

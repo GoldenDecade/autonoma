@@ -44,7 +44,7 @@ export function AccountMenu({ onFeedback }: { onFeedback: () => void }) {
   const { settings, billing } = useAppNav();
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
 
-  const displayName = user?.name ?? user?.email ?? "User";
+  const displayName = user?.name ?? user?.email ?? "用户";
 
   // A full page load rather than a router navigation: signing out has to drop every cached query with it, and
   // the router would keep the client alive across the transition.
@@ -63,7 +63,7 @@ export function AccountMenu({ onFeedback }: { onFeedback: () => void }) {
           1280 the bar spends that by squeezing the application switcher. An avatar alone still does not look
           like an action. */}
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="xs" aria-label={`Account: ${displayName}`} className="shrink-0 gap-2" />}
+        render={<Button variant="ghost" size="xs" aria-label={`账号：${displayName}`} className="shrink-0 gap-2" />}
       >
         <AccountAvatar name={displayName} image={user?.image ?? undefined} />
         <span className="hidden max-w-28 truncate text-text-secondary xl:block">{displayName}</span>
@@ -102,7 +102,7 @@ export function AccountMenu({ onFeedback }: { onFeedback: () => void }) {
           )}
           <DropdownMenuItem onClick={onFeedback}>
             <ChatCircleDotsIcon size={14} />
-            Send feedback
+            发送反馈
           </DropdownMenuItem>
         </DropdownMenuGroup>
 
@@ -113,16 +113,16 @@ export function AccountMenu({ onFeedback }: { onFeedback: () => void }) {
               {/* Only the scope switch. This application's own admin view is a tab in the bar, beside the
                   sections it belongs with; what is left here is the move between one application and the
                   console that spans all of them. */}
-              <DropdownMenuGroupLabel>Admin</DropdownMenuGroupLabel>
+              <DropdownMenuGroupLabel>管理后台</DropdownMenuGroupLabel>
               {isAdminPage ? (
                 <DropdownMenuItem render={<Link to="/" />}>
                   <GridFourIcon size={14} />
-                  Back to apps
+                  返回应用列表
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem render={<Link to="/admin" />}>
                   <ShieldCheckIcon size={14} />
-                  Admin console
+                  管理控制台
                 </DropdownMenuItem>
               )}
             </DropdownMenuGroup>
@@ -133,7 +133,7 @@ export function AccountMenu({ onFeedback }: { onFeedback: () => void }) {
 
         <DropdownMenuItem onClick={handleSignOut} className="text-text-secondary hover:text-status-critical">
           <SignOutIcon size={14} />
-          Sign out
+          退出登录
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

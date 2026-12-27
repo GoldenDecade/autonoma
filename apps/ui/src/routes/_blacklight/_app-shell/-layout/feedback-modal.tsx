@@ -30,7 +30,7 @@ import {
 import { toastManager } from "lib/toast-manager";
 import { useEffect, useState } from "react";
 
-const OPEN_PLACEHOLDER = "Tell us what's on your mind...";
+const OPEN_PLACEHOLDER = "写下你的想法或建议...";
 
 interface FeedbackModalProps {
   open: boolean;
@@ -63,7 +63,7 @@ export function FeedbackModal({ open, onOpenChange }: FeedbackModalProps) {
     if (survey == null) return;
     submitFeedback(survey, responses);
     setSubmitted(true);
-    toastManager.add({ type: "success", title: "Thanks for the feedback!" });
+    toastManager.add({ type: "success", title: "感谢你的反馈" });
     onOpenChange(false);
   };
 
@@ -74,9 +74,9 @@ export function FeedbackModal({ open, onOpenChange }: FeedbackModalProps) {
       <DialogBackdrop />
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Share your feedback</DialogTitle>
+          <DialogTitle>提交反馈</DialogTitle>
           <DialogDescription>
-            You're using an early version of Autonoma. Tell us what's working and what isn't.
+            你正在使用 Autonoma 早期版本，欢迎告诉我们哪些地方好用、哪些需要改进。
           </DialogDescription>
         </DialogHeader>
 
@@ -98,10 +98,10 @@ export function FeedbackModal({ open, onOpenChange }: FeedbackModalProps) {
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={() => handleOpenChange(false)}>
-            Cancel
+            取消
           </Button>
           <Button variant="accent" size="sm" disabled={!canSubmit} onClick={handleSubmit}>
-            Send feedback
+            发送反馈
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -137,9 +137,9 @@ function useFeedbackSurvey(open: boolean): { state: FeedbackSurveyState; reload:
 function FeedbackModalUnavailable({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 py-6 text-center">
-      <p className="text-xs text-text-secondary">We couldn't load the feedback form. Please try again.</p>
+      <p className="text-xs text-text-secondary">无法加载反馈表单，请重试。</p>
       <Button variant="outline" size="sm" onClick={onRetry}>
-        Retry
+        重试
       </Button>
     </div>
   );

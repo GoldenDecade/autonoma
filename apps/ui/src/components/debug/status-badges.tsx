@@ -1,20 +1,20 @@
 const SCENARIO_STATUSES: Record<string, { label: string; className: string }> = {
-  REQUESTED: { label: "Requested", className: "bg-status-pending/10 text-status-pending" },
-  UP_SUCCESS: { label: "Up OK", className: "bg-status-success/10 text-status-success" },
-  UP_FAILED: { label: "Up Failed", className: "bg-status-critical/10 text-status-critical" },
-  RUNNING_TESTS: { label: "Running", className: "bg-status-running/10 text-status-running" },
-  DOWN_SUCCESS: { label: "Down OK", className: "bg-status-success/10 text-status-success" },
-  DOWN_FAILED: { label: "Down Failed", className: "bg-status-critical/10 text-status-critical" },
+  REQUESTED: { label: "已请求", className: "bg-status-pending/10 text-status-pending" },
+  UP_SUCCESS: { label: "启动成功", className: "bg-status-success/10 text-status-success" },
+  UP_FAILED: { label: "启动失败", className: "bg-status-critical/10 text-status-critical" },
+  RUNNING_TESTS: { label: "运行中", className: "bg-status-running/10 text-status-running" },
+  DOWN_SUCCESS: { label: "销毁成功", className: "bg-status-success/10 text-status-success" },
+  DOWN_FAILED: { label: "销毁失败", className: "bg-status-critical/10 text-status-critical" },
 };
 
 const SNAPSHOT_STATUSES: Record<string, { label: string; className: string }> = {
-  processing: { label: "Processing", className: "bg-status-running/10 text-status-running" },
-  active: { label: "Active", className: "bg-status-success/10 text-status-success" },
-  superseded: { label: "Superseded", className: "bg-text-tertiary/10 text-text-tertiary" },
-  failed: { label: "Failed", className: "bg-status-critical/10 text-status-critical" },
+  processing: { label: "处理中", className: "bg-status-running/10 text-status-running" },
+  active: { label: "活跃", className: "bg-status-success/10 text-status-success" },
+  superseded: { label: "已替代", className: "bg-text-secondary/10 text-text-secondary" },
+  failed: { label: "失败", className: "bg-status-critical/10 text-status-critical" },
 };
 
-const FALLBACK = { className: "bg-text-tertiary/10 text-text-tertiary" };
+const FALLBACK = { className: "bg-text-secondary/10 text-text-secondary" };
 
 function StatusBadge({ label, className }: { label: string; className: string }) {
   return <span className={`rounded px-1.5 py-0.5 font-mono text-3xs ${className}`}>{label}</span>;

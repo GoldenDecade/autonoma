@@ -23,8 +23,8 @@ export function ReadOnlyTestDetail({ testCase }: ReadOnlyTestDetailProps) {
 
 export function ReadOnlyTestDetailEmpty() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2 text-text-tertiary">
-      <p className="text-sm">Select a test to view details</p>
+    <div className="flex h-full flex-col items-center justify-center gap-2 text-text-secondary">
+      <p className="text-sm">请选择一条测试用例查看详情</p>
     </div>
   );
 }

@@ -17,7 +17,7 @@
 export function EarlyVersionPill() {
   return (
     <span className="hidden shrink-0 border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-4xs font-semibold uppercase tracking-widest text-primary xl:inline-flex">
-      Early version
+      早期版本
     </span>
   );
 }

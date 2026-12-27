@@ -19,9 +19,9 @@ import { type ReactNode, useState } from "react";
 import { getLastAppId } from "./-last-app";
 
 const APP_TYPE_LABELS: Record<string, string> = {
-  WEB: "Web application",
-  IOS: "iOS application",
-  ANDROID: "Android application",
+  WEB: "Web 应用",
+  IOS: "iOS 应用",
+  ANDROID: "Android 应用",
 };
 
 // Only collapse a section once it grows past this many apps; smaller sections
@@ -38,7 +38,7 @@ interface AppCardData {
 }
 
 function appTypeLabel(architecture: string): string {
-  return APP_TYPE_LABELS[architecture] ?? "Application";
+  return APP_TYPE_LABELS[architecture] ?? "应用";
 }
 
 export const Route = createFileRoute("/_blacklight/_app-shell/")({
@@ -100,11 +100,9 @@ function AppSelector() {
       <div className="mx-auto my-auto w-full max-w-2xl px-4 pt-10 pb-24">
         <header className="mb-8 flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-medium tracking-tight text-text-primary">Your applications</h1>
+            <h1 className="text-xl font-medium tracking-tight text-text-primary">我的应用</h1>
             <p className="mt-1.5 text-sm text-text-secondary">
-              {hasCompleted
-                ? "Open an existing application or continue a setup in progress."
-                : "Choose an application to continue setup."}
+              {hasCompleted ? "打开已有应用，或继续完成配置中的应用。" : "选择一个应用继续配置。"}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -112,14 +110,14 @@ function AppSelector() {
               <Link to="/admin">
                 <Button variant="outline" className="gap-2">
                   <ShieldCheckIcon size={14} />
-                  Admin
+                  管理后台
                 </Button>
               </Link>
             )}
             <Link to="/onboarding" search={buildOnboardingSearch("add-app")}>
               <Button variant="outline" className="gap-2">
                 <PlusIcon size={14} />
-                Set up another application
+                新建应用
               </Button>
             </Link>
           </div>
@@ -128,16 +126,16 @@ function AppSelector() {
         <div className="flex flex-col gap-6">
           {firstReady != null && (
             <AppSection
-              title="Ready to use"
+              title="已就绪"
               count={completedApps.length}
               collapsedCta={
                 <Link
                   to={firstReady.githubRepositoryId == null ? "/app/$appSlug/settings" : "/app/$appSlug"}
                   params={{ appSlug: firstReady.slug }}
-                  aria-label={`Open ${firstReady.name}`}
+                  aria-label={`打开 ${firstReady.name}`}
                 >
                   <Button variant="secondary" className="gap-2">
-                    Open application
+                    打开应用
                     <ArrowRightIcon size={14} />
                   </Button>
                 </Link>
@@ -151,16 +149,16 @@ function AppSelector() {
 
           {firstInProgress != null && (
             <AppSection
-              title="Setup in progress"
+              title="配置中"
               count={incompleteApps.length}
               collapsedCta={
                 <Link
                   to="/onboarding"
                   search={buildResumeSearch(firstInProgress.onboardingState?.step, firstInProgress.id)}
-                  aria-label={`Continue setting up ${firstInProgress.name}`}
+                  aria-label={`继续配置 ${firstInProgress.name}`}
                 >
                   <Button className="gap-2">
-                    Continue setup
+                    继续配置
                     <ArrowRightIcon size={14} />
                   </Button>
                 </Link>
@@ -175,14 +173,14 @@ function AppSelector() {
 
         <div className="mt-10 flex items-center justify-center gap-1.5 text-xs text-text-secondary">
           <QuestionIcon size={14} />
-          <span>Need help?</span>
+          <span>需要帮助？</span>
           <a
             href={SUPPORT_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-text-primary hover:underline"
           >
-            Talk to support
+            联系支持
           </a>
         </div>
       </div>
@@ -260,7 +258,7 @@ function CompletedAppCard({ app }: { app: AppCardData }) {
     <Link
       to={hasNoRepo ? "/app/$appSlug/settings" : "/app/$appSlug"}
       params={{ appSlug: app.slug }}
-      aria-label={hasNoRepo ? `Connect a repository for ${app.name}` : `Open ${app.name}`}
+      aria-label={hasNoRepo ? `为 ${app.name} 连接仓库` : `打开 ${app.name}`}
       className="group block"
     >
       <Card className="gap-4 p-4 transition-colors group-hover:border-primary group-focus-visible:border-primary">
@@ -278,19 +276,19 @@ function CompletedAppCard({ app }: { app: AppCardData }) {
               <>
                 {/* Warn, not critical: an application waiting on a repository link is incomplete, not broken. */}
                 <WarningCircleIcon size={14} weight="fill" className="text-status-warn" />
-                No repository linked
+                未关联仓库
               </>
             ) : (
               <>
                 <CheckCircleIcon size={14} weight="fill" className="text-status-success" />
-                Setup complete
+                配置完成
               </>
             )}
           </span>
           {/* Named for where the card actually goes. Without a repository the link lands on settings, so
               offering to "open application" promised the dashboard and delivered a settings page. */}
           <span className={cn(buttonVariants({ variant: "secondary" }), "gap-2")}>
-            {hasNoRepo ? "Connect a repository" : "Open application"}
+            {hasNoRepo ? "连接仓库" : "打开应用"}
             <ArrowRightIcon size={14} className="transition-transform group-hover:translate-x-0.5" />
           </span>
         </div>
@@ -306,7 +304,7 @@ function InProgressAppCard({ app }: { app: AppCardData }) {
     <Link
       to="/onboarding"
       search={buildResumeSearch(app.onboardingState?.step, app.id)}
-      aria-label={`Continue setting up ${app.name}`}
+      aria-label={`继续配置 ${app.name}`}
       className="group block"
     >
       <Card className="gap-4 p-4 transition-colors group-hover:border-primary group-focus-visible:border-primary">
@@ -320,17 +318,17 @@ function InProgressAppCard({ app }: { app: AppCardData }) {
 
         <div className="flex flex-col gap-2">
           <span className="text-xs text-text-secondary tabular-nums">
-            {progress.completed} of {progress.total} steps complete
+            已完成 {progress.completed}/{progress.total} 步
           </span>
           <Progress value={progress.percent} />
         </div>
 
         <div className="flex items-center justify-between gap-4">
           <p className="text-xs text-text-secondary">
-            Next: <span className="font-medium text-text-primary">{progress.nextStep}</span>
+            下一步：<span className="font-medium text-text-primary">{progress.nextStep}</span>
           </p>
           <span className={cn(buttonVariants({ variant: "default" }), "gap-2")}>
-            Continue setup
+            继续配置
             <ArrowRightIcon size={14} className="transition-transform group-hover:translate-x-0.5" />
           </span>
         </div>

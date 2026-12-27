@@ -82,13 +82,13 @@ function NameOrganizationForm() {
         <Input
           // The whole point is to make replacing the prefilled guess effortless.
           autoFocus
-          aria-label="Organization name"
-          placeholder="Acme Inc."
+          aria-label="组织名称"
+          placeholder="例如：微境健康"
           value={value}
           onChange={(event) => setValue(event.target.value)}
         />
         <Button type="submit" variant="accent" disabled={trimmed.length === 0 || renameOrganization.isPending}>
-          {renameOrganization.isPending ? "Saving..." : "Continue"}
+          {renameOrganization.isPending ? "正在保存..." : "继续"}
         </Button>
       </form>
     </NameOrgFrame>
@@ -103,9 +103,9 @@ function NameOrgFrame({ children }: { children: React.ReactNode }) {
           <BuildingsIcon size={22} className="text-primary" />
         </div>
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-2xl font-medium text-text-primary">Name your organization</h1>
+          <h1 className="text-2xl font-medium text-text-primary">为你的组织命名</h1>
           <p className="font-mono text-sm text-text-secondary">
-            This is what your team will see. You can change it later in settings.
+            该名称会展示给团队成员，稍后也可在设置中修改。
           </p>
         </div>
         {children}

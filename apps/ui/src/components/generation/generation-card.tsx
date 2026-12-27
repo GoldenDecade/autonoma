@@ -1,5 +1,6 @@
 import { Badge, Card, CardContent } from "@autonoma/blacklight";
 import { PipelineIds } from "components/snapshot/pipeline-ids";
+import { toGenerationStatusLabel } from "lib/generation-status";
 import { AppLink } from "routes/_blacklight/_app-shell/-app-link";
 
 export type GenerationCardStatus = "pending" | "queued" | "running" | "success" | "failed";
@@ -26,10 +27,10 @@ export function GenerationCard({ generationId, testCaseName, status }: Generatio
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-mono text-sm text-text-primary">{testCaseName}</span>
             <Badge variant={STATUS_BADGE_VARIANT[status]} className="shrink-0">
-              {status}
+              {toGenerationStatusLabel(status)}
             </Badge>
           </div>
-          <PipelineIds ids={[{ label: "generation", value: generationId }]} />
+          <PipelineIds ids={[{ label: "生成记录", value: generationId }]} />
         </CardContent>
       </Card>
     </AppLink>

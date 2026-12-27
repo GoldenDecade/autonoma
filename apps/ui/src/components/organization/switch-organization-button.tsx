@@ -39,7 +39,7 @@ export function SwitchOrganizationButton({ size = "default" }: { size?: "default
       className="gap-1.5"
     >
       <BuildingsIcon size={14} />
-      Switch organization
+      切换组织
     </Button>
   );
 }
