@@ -70,28 +70,26 @@ function ConfigureWithAgentPanel() {
   return (
     <div className="flex flex-col gap-4 border border-primary/40 bg-primary/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between lg:shrink-0">
       <div className="flex flex-col gap-1">
-        <span className="font-sans text-base text-text-primary">Configure previews with a coding agent</span>
+        <span className="font-sans text-base text-text-primary">使用编程 Agent 配置预览环境</span>
         <span className="max-w-xl text-2xs text-text-secondary">
-          Point Claude Code, Cursor, or any MCP agent at Autonoma. From inside your repo it reads a pull request's live
-          preview - deploy status, logs, missing secrets - and edits the build, services, and environment. These
-          settings apply to every preview of this app, not a single PR.
+          将 Claude Code、Cursor 或其他 MCP Agent 连接到 Autonoma。它会在仓库内读取拉取请求的实时预览环境（部署状态、日志、缺失密钥），并修改构建、服务和环境变量。这些设置适用于当前应用的所有预览环境，而非单个 PR。
         </span>
       </div>
       <Button variant="accent" size="lg" className="shrink-0" onClick={() => setOpen(true)}>
         <RobotIcon weight="bold" />
-        Configure with coding agent
+        使用编程 Agent 配置
       </Button>
       <ConnectAgentDialog
         open={open}
         onOpenChange={setOpen}
-        title="Configure with a coding agent"
-        description="Install the Autonoma MCP in your coding agent. It picks up the repo and pull request from your local git and connects automatically - no pairing code to paste."
-        instruction={`use the ${MCP_SERVER_NAME} MCP to tell me why my preview failed`}
+        title="使用编程 Agent 配置"
+        description="在编程 Agent 中安装 Autonoma MCP。它会自动从本地 Git 获取仓库和拉取请求并建立连接，无需粘贴配对码。"
+        instruction={`使用 ${MCP_SERVER_NAME} MCP 告诉我预览环境为什么失败`}
         capabilities={
           <>
-            Ask it anything about the preview - e.g.{" "}
-            <span className="font-mono text-text-primary">fix my preview deploy with the {MCP_SERVER_NAME} MCP</span>.{" "}
-            <NameTheMcpNote /> It reads the repo and PR from your local git.
+            向它询问任何预览环境问题，例如{" "}
+            <span className="font-mono text-text-primary">使用 {MCP_SERVER_NAME} MCP 修复我的预览环境部署</span>。{" "}
+            <NameTheMcpNote /> 它会自动从本地 Git 读取仓库和 PR 信息。
           </>
         }
       />
@@ -132,10 +130,9 @@ function SelectionPane({
   if (selection == null) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <p className="font-mono text-2xs uppercase tracking-widest text-text-secondary">No apps yet</p>
+        <p className="font-mono text-2xs uppercase tracking-widest text-text-secondary">暂无应用</p>
         <p className="max-w-md text-sm text-text-secondary">
-          Declare the first app of this preview environment - its build wiring, variables and secrets are all managed
-          here.
+          先声明此预览环境的第一个应用，其构建配置、环境变量和密钥均在此处统一管理。
         </p>
         <Button
           variant="cta"
@@ -144,7 +141,7 @@ function SelectionPane({
           onClick={() => onSelect({ kind: "app", id: addApp(primaryRepoFullName) })}
         >
           <PlusIcon size={12} weight="bold" />
-          New app
+          新建应用
         </Button>
       </div>
     );

@@ -40,9 +40,9 @@ import { VercelOveragePanel } from "./-vercel-overage-panel";
 
 /** Why a Vercel credit purchase was refused, in the customer's terms. */
 const PURCHASE_REFUSAL_TITLES: Record<"spend_cap_exceeded" | "awaiting_payment" | "not_supported", string> = {
-  spend_cap_exceeded: "This purchase would exceed your spend cap for this period",
-  awaiting_payment: "Your previous credit purchase is still awaiting payment",
-  not_supported: "Credit purchases are not available on this plan",
+  spend_cap_exceeded: "本次购买将超出当前周期的消费上限",
+  awaiting_payment: "上一笔额度购买仍在等待支付",
+  not_supported: "当前套餐不支持购买额度",
 };
 
 export function BillingPanel() {
@@ -100,7 +100,7 @@ export function BillingPanel() {
             }
             toastManager.add({
               type: "success",
-              title: `+${result.creditsGranted.toLocaleString()} credits, billed on your next Vercel invoice`,
+              title: `已增加 ${result.creditsGranted.toLocaleString()} 额度，将在下期 Vercel 账单中计费`,
             });
           },
         },
@@ -154,7 +154,7 @@ export function BillingPanel() {
           setPromoCode("");
           toastManager.add({
             type: "success",
-            title: `Code applied: +${result.grantedCredits.toLocaleString()} credits`,
+            title: `兑换码已生效：已增加 ${result.grantedCredits.toLocaleString()} 额度`,
           });
         },
       },
@@ -165,28 +165,27 @@ export function BillingPanel() {
     <div className="space-y-4">
       {data.unlimitedCredits && (
         <Alert>
-          <AlertTitle>Unlimited credits</AlertTitle>
+          <AlertTitle>无限额度</AlertTitle>
           <AlertDescription>
-            This organization is not billed for usage. Runs, previews and CLI requests are never turned away, and
-            nothing is deducted from the balances below - each charge is still recorded in the history for reference.
+            当前组织不按用量计费。运行、预览环境和 CLI 请求不会被拒绝，也不会从下方余额中扣减；每笔消耗仍会记录在历史明细中供参考。
           </AlertDescription>
         </Alert>
       )}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Panel>
           <PanelHeader>
-            <PanelTitle>Total credits</PanelTitle>
+            <PanelTitle>总额度</PanelTitle>
           </PanelHeader>
           <PanelBody>
             <p className="text-3xl font-semibold text-text-primary">
-              {data.unlimitedCredits ? "Unlimited" : data.creditBalance.toLocaleString()}
+              {data.unlimitedCredits ? "无限" : data.creditBalance.toLocaleString()}
             </p>
           </PanelBody>
         </Panel>
 
         <Panel>
           <PanelHeader>
-            <PanelTitle>Subscription credits</PanelTitle>
+            <PanelTitle>订阅额度</PanelTitle>
           </PanelHeader>
           <PanelBody>
             <p className="text-3xl font-semibold text-text-primary">
@@ -197,13 +196,13 @@ export function BillingPanel() {
 
         <Panel>
           <PanelHeader>
-            <PanelTitle>Top-up credits</PanelTitle>
+            <PanelTitle>充值额度</PanelTitle>
           </PanelHeader>
           <PanelBody className="space-y-3">
             <p className="text-3xl font-semibold text-text-primary">{topupBalance.toLocaleString()}</p>
             <div className="space-y-1.5">
               {topupPackages.length === 0 ? (
-                <p className="text-2xs text-text-secondary">No top-up packages are available yet.</p>
+                <p className="text-2xs text-text-secondary">暂无可用的充值套餐。</p>
               ) : (
                 topupPackages.map((pkg) => (
                   <Button
@@ -225,7 +224,7 @@ export function BillingPanel() {
                       </span>
                     </span>
                     <span className="w-full truncate text-left font-mono text-2xs text-text-secondary">
-                      ${(pkg.priceCents / 100).toFixed(2)} · {pkg.creditsGranted.toLocaleString()} credits
+                      ${(pkg.priceCents / 100).toFixed(2)} · {pkg.creditsGranted.toLocaleString()} 额度
                     </span>
                   </Button>
                 ))
@@ -238,12 +237,12 @@ export function BillingPanel() {
           <PanelHeader>
             <PanelTitle className="flex items-center gap-2">
               <TerminalWindowIcon size={14} />
-              AI CLI usage
+              AI CLI 用量
             </PanelTitle>
           </PanelHeader>
           <PanelBody className="space-y-1">
             <p className="text-3xl font-semibold text-text-primary">{data.cliCreditsSpent.toLocaleString()}</p>
-            <p className="text-2xs text-text-secondary">credits spent all-time on the planner CLI</p>
+            <p className="text-2xs text-text-secondary">规划 CLI 累计消耗的额度</p>
           </PanelBody>
         </Panel>
       </div>
@@ -251,23 +250,23 @@ export function BillingPanel() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel>
           <PanelHeader>
-            <PanelTitle>Subscription</PanelTitle>
+            <PanelTitle>订阅</PanelTitle>
           </PanelHeader>
           <PanelBody className="space-y-4">
             <Alert>
-              <AlertTitle>Status</AlertTitle>
+              <AlertTitle>状态</AlertTitle>
               <AlertDescription className="flex items-center gap-2">
                 <span className="rounded border border-border-dim px-2 py-1 text-2xs">
                   {formatSubscriptionStatus(data.subscriptionStatus)}
                 </span>
                 {data.currentPeriodEnd != null ? (
-                  <span>Current period ends {formatDate(data.currentPeriodEnd)}</span>
+                  <span>当前周期截止至 {formatDate(data.currentPeriodEnd)}</span>
                 ) : null}
               </AlertDescription>
             </Alert>
 
             {isVercel ? (
-              <p className="text-sm text-text-secondary">Your plan and billing are managed in the Vercel dashboard.</p>
+              <p className="text-sm text-text-secondary">你的套餐和账单在 Vercel 控制台中管理。</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -277,7 +276,7 @@ export function BillingPanel() {
                   aria-label="billing-open-portal"
                 >
                   <CreditCardIcon size={14} />
-                  Open billing portal
+                  打开账单门户
                 </Button>
               </div>
             )}
@@ -288,23 +287,23 @@ export function BillingPanel() {
 
         <Panel>
           <PanelHeader>
-            <PanelTitle>Top-up controls</PanelTitle>
+            <PanelTitle>充值控制</PanelTitle>
           </PanelHeader>
           <PanelBody className="space-y-4">
-            <p className="font-mono text-2xs uppercase tracking-widest text-text-secondary">Auto top-up</p>
+            <p className="font-mono text-2xs uppercase tracking-widest text-text-secondary">自动充值</p>
 
             {/* The only place a failed recharge surfaces reliably: it fires from whichever host ran
                   the deduction, and only the API host can send the email. Recorded on the customer
                   row, so this renders regardless. */}
             {data.autoTopUpLastFailureReason != null ? (
               <Alert variant="warning" aria-label="billing-auto-topup-failure">
-                <AlertTitle>Automatic top-up did not go through</AlertTitle>
+                <AlertTitle>自动充值未成功</AlertTitle>
                 <AlertDescription>
                   {data.autoTopUpLastFailureReason === "no_payment_method"
-                    ? "There is no saved payment method to charge. Buy a package once to save a card."
-                    : "The saved payment method was declined. Update it, then buy a package to confirm the new card works."}
+                    ? "当前没有可用于扣款的已保存支付方式，请先购买一次套餐以绑定银行卡。"
+                    : "已保存的支付方式扣款被拒，请更新支付方式后再次购买套餐以确认新卡可用。"}
                   {data.autoTopUpLastFailureAt != null
-                    ? ` Last attempted ${formatDate(data.autoTopUpLastFailureAt)}.`
+                    ? ` 上次尝试时间：${formatDate(data.autoTopUpLastFailureAt)}。`
                     : ""}
                 </AlertDescription>
               </Alert>
@@ -317,7 +316,7 @@ export function BillingPanel() {
                 disabled={!data.hasSavedPaymentMethod}
                 onCheckedChange={(checked) => setAutoTopUpEnabled(checked === true)}
               />
-              <span className="text-sm text-text-secondary">Enable automatic top-up when credits are low</span>
+              <span className="text-sm text-text-secondary">额度不足时启用自动充值</span>
             </label>
 
             {/* A card is only saved by completing a purchase, so an org that has never bought one has
@@ -325,13 +324,12 @@ export function BillingPanel() {
                   how it read before: the setting stored fine and simply never fired. */}
             {!data.hasSavedPaymentMethod ? (
               <p className="text-2xs text-text-secondary">
-                Buy a package once to save a payment method. Auto top-up charges that card, so it cannot be enabled
-                until there is one.
+                请先购买一次套餐以保存支付方式。自动充值将从该卡扣款，绑定前无法启用。
               </p>
             ) : null}
 
             <div className="space-y-2">
-              <Label htmlFor="billing-auto-topup-threshold">Threshold</Label>
+              <Label htmlFor="billing-auto-topup-threshold">触发阈值</Label>
               <Input
                 id="billing-auto-topup-threshold"
                 type="number"
@@ -341,23 +339,23 @@ export function BillingPanel() {
                 aria-label="billing-auto-topup-threshold"
               />
               <p className="font-mono text-3xs text-text-secondary">
-                When balance goes below this value, a top-up payment is attempted automatically.
+                当余额低于此数值时，系统将自动尝试发起充值扣款。
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="billing-auto-topup-package">Package to recharge</Label>
+              <Label htmlFor="billing-auto-topup-package">自动充值套餐</Label>
               <Select value={autoTopUpPackageId} onValueChange={(value) => setAutoTopUpPackageId(value ?? "")}>
                 <SelectTrigger id="billing-auto-topup-package" className="w-full">
-                  <SelectValue placeholder="Select a package">
+                  <SelectValue placeholder="请选择套餐">
                     {topupPackages.find((pkg) => pkg.id === autoTopUpPackageId)?.name}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {topupPackages.map((pkg) => (
                     <SelectItem key={pkg.id} value={pkg.id}>
-                      {pkg.name} - ${(pkg.priceCents / 100).toFixed(2)} for {pkg.creditsGranted.toLocaleString()}{" "}
-                      credits
+                      {pkg.name} - ${(pkg.priceCents / 100).toFixed(2)} / {pkg.creditsGranted.toLocaleString()}{" "}
+                      额度
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -370,7 +368,7 @@ export function BillingPanel() {
               disabled={!canSaveAutoTopUp || updateAutoTopUp.isPending}
               aria-label="billing-auto-topup-save"
             >
-              Save auto top-up
+              保存自动充值设置
             </Button>
           </PanelBody>
         </Panel>
@@ -381,7 +379,7 @@ export function BillingPanel() {
           detail of one. */}
       <Panel>
         <PanelHeader>
-          <PanelTitle>Spend cap</PanelTitle>
+          <PanelTitle>消费上限</PanelTitle>
         </PanelHeader>
         <PanelBody>
           <SpendCapFields />
@@ -391,7 +389,7 @@ export function BillingPanel() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel>
           <PanelHeader>
-            <PanelTitle>Gift card / promo code</PanelTitle>
+            <PanelTitle>礼品卡 / 兑换码</PanelTitle>
           </PanelHeader>
           <PanelBody className="space-y-3">
             <div className="flex gap-2">
@@ -413,7 +411,7 @@ export function BillingPanel() {
                 aria-label="billing-promo-code-redeem"
               >
                 <GiftIcon size={14} />
-                Redeem
+                兑换
               </Button>
             </div>
           </PanelBody>
@@ -421,13 +419,12 @@ export function BillingPanel() {
 
         <Panel>
           <PanelHeader>
-            <PanelTitle>Recent transactions</PanelTitle>
+            <PanelTitle>近期交易记录</PanelTitle>
           </PanelHeader>
           <PanelBody className="space-y-2">
             {data.transactions.length === 0 ? (
               <p className="text-sm text-text-secondary">
-                No transactions yet. Preview deploys and runs draw down credits, and each one appears here as it
-                accrues.
+                暂无交易记录。预览环境部署和测试运行会扣减额度，产生的每笔记录都会显示在此处。
               </p>
             ) : (
               data.transactions.slice(0, 10).map((tx) => (

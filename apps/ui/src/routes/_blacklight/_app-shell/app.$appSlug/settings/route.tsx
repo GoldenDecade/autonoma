@@ -3,7 +3,7 @@ import { RouteErrorState } from "components/route-error-state";
 import { SettingsRail } from "./-settings-rail";
 
 export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/settings")({
-  errorComponent: ({ reset }) => <RouteErrorState message="We couldn't load these settings." reset={reset} />,
+  errorComponent: ({ reset }) => <RouteErrorState message="无法加载这些设置。" reset={reset} />,
   component: SettingsLayout,
 });
 
@@ -22,8 +22,8 @@ function SettingsLayout() {
   return (
     <div className="flex flex-col gap-6 lg:h-full lg:overflow-hidden">
       <header className="shrink-0">
-        <h1 className="text-2xl font-medium tracking-tight text-text-primary">Settings</h1>
-        <p className="mt-1 font-mono text-xs text-text-secondary">Configure this application</p>
+        <h1 className="text-2xl font-medium tracking-tight text-text-primary">设置</h1>
+        <p className="mt-1 font-mono text-xs text-text-secondary">配置当前应用</p>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row">

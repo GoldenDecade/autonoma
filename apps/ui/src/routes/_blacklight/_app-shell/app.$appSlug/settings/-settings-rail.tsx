@@ -25,32 +25,32 @@ type SettingsEntryId = "general" | "triggers" | "scenarios" | "previews" | "bill
 const APPLICATION_ENTRIES = [
   {
     id: "general",
-    label: "General",
-    description: "What this app is, and how agents test it",
+    label: "常规",
+    description: "当前应用的基本信息与 Agent 测试方式",
     icon: GearSixIcon,
     to: "/app/$appSlug/settings",
     exact: true,
   },
   {
     id: "triggers",
-    label: "Triggers",
-    description: "When a run starts",
+    label: "触发条件",
+    description: "何时启动运行",
     icon: LightningIcon,
     to: "/app/$appSlug/settings/triggers",
     exact: false,
   },
   {
     id: "scenarios",
-    label: "Scenarios & SDK",
-    description: "The endpoint Autonoma calls for test data",
+    label: "测试场景与 SDK",
+    description: "Autonoma 获取测试数据的端点",
     icon: BroadcastIcon,
     to: "/app/$appSlug/settings/scenarios",
     exact: false,
   },
   {
     id: "previews",
-    label: "Previews",
-    description: "How preview environments are built",
+    label: "预览环境",
+    description: "预览环境的构建方式",
     icon: BrowsersIcon,
     to: "/app/$appSlug/settings/previews",
     exact: false,
@@ -60,24 +60,24 @@ const APPLICATION_ENTRIES = [
 const ORGANIZATION_ENTRIES = [
   {
     id: "users",
-    label: "Members",
-    description: "Who can see and change these applications",
+    label: "成员",
+    description: "谁可以查看和修改这些应用",
     icon: UsersThreeIcon,
     to: "/app/$appSlug/settings/users",
     exact: false,
   },
   {
     id: "billing",
-    label: "Billing",
-    description: "Credits, plan and top-ups",
+    label: "账单",
+    description: "额度、套餐与充值",
     icon: CreditCardIcon,
     to: "/app/$appSlug/settings/billing",
     exact: false,
   },
   {
     id: "api-keys",
-    label: "API keys",
-    description: "Authenticate the CLI and the API",
+    label: "API 密钥",
+    description: "用于验证 CLI 和 API",
     icon: KeyIcon,
     to: "/app/$appSlug/settings/api-keys",
     exact: false,
@@ -85,7 +85,7 @@ const ORGANIZATION_ENTRIES = [
   {
     id: "github",
     label: "GitHub App",
-    description: "The installation every repository connects through",
+    description: "所有仓库共用的安装配置",
     icon: GithubLogoIcon,
     to: "/app/$appSlug/settings/github",
     exact: false,
@@ -126,14 +126,14 @@ export function SettingsRail({ appSlug }: { appSlug: string }) {
   const visibility = toSettingsVisibility(activeOrg);
 
   return (
-    <nav aria-label="Settings sections" className="flex shrink-0 flex-col gap-5 lg:w-56 lg:min-h-0 lg:overflow-y-auto">
-      <RailGroup label="This application">
+    <nav aria-label="设置分区" className="flex shrink-0 flex-col gap-5 lg:w-56 lg:min-h-0 lg:overflow-y-auto">
+      <RailGroup label="当前应用">
         {APPLICATION_ENTRIES.filter((entry) => isSettingsEntryVisible(entry.id, visibility)).map((entry) => (
           <RailItem key={entry.id} entry={entry} appSlug={appSlug} />
         ))}
       </RailGroup>
 
-      <RailGroup label="Organization settings">
+      <RailGroup label="组织设置">
         {ORGANIZATION_ENTRIES.filter((entry) => isSettingsEntryVisible(entry.id, visibility)).map((entry) => (
           <RailItem key={entry.id} entry={entry} appSlug={appSlug} />
         ))}

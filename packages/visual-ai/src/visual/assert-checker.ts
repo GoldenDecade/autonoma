@@ -16,7 +16,9 @@ export const ASSERT_SYSTEM_PROMPT =
     "the exact count observed.\n" +
     "2. If the screen shows an error page, failed load, blank state, or unreadable result where the condition " +
     "cannot be positively verified, you MUST return metCondition: false and state that the result is unreadable/unverified. " +
-    "NEVER infer or claim that 'no duplicate submission occurred' when the list or result cannot be read.";
+    "NEVER infer or claim that 'no duplicate submission occurred' when the list or result cannot be read.\n" +
+    "3. Always write your `reason` in the same language as the user statement (for example, write concise Simplified Chinese " +
+    "when the statement is written in Chinese), quoting exact visible UI text verbatim.";
 
 /**
  * The assert checker is used to check for user-generated assertions on a given screenshot.

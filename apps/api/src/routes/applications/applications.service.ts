@@ -324,7 +324,7 @@ export class ApplicationsService extends Service {
                 if (isDirectUrlWebApp) {
                     await tx.folder.create({
                         data: {
-                            name: "Core Flows",
+                            name: "核心链路",
                             applicationId: app.id,
                             organizationId: data.organizationId,
                         },

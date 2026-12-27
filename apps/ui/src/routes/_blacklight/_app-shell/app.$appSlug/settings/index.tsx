@@ -52,17 +52,17 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/setti
 const MAX_INSTRUCTIONS_LENGTH = APPLICATION_INSTRUCTIONS_MAX_LENGTH;
 
 const EXAMPLE_INSTRUCTIONS = [
-  "Always use the email test-user@example.com when logging in.",
-  "Dismiss cookie banners before interacting with the page.",
-  "Wait for the loading spinner to disappear before asserting content.",
-  "The app uses dark mode by default - do not toggle theme settings.",
+  "登录时始终使用邮箱 test-user@example.com。",
+  "与页面交互前先关闭 Cookie 横幅。",
+  "断言内容前先等待加载动画消失。",
+  "应用默认使用深色模式，请勿切换主题设置。",
 ];
 
 const EXAMPLE_TEST_SCOPE_GUIDELINES = [
-  "Do not generate tests for the /admin section.",
-  "The checkout flow is business-critical - prioritize coverage there.",
-  "Skip tests that depend on third-party email delivery.",
-  "Avoid tests that hit billing or live payment integrations.",
+  "不要为 /admin 模块生成测试用例。",
+  "结账流程为核心业务链路，请优先覆盖。",
+  "跳过依赖第三方邮件发送的测试用例。",
+  "避免生成触及账单或真实支付接口的测试用例。",
 ];
 
 function SettingsPage() {
@@ -142,12 +142,11 @@ function SettingsPage() {
 
       <Panel>
         <PanelHeader>
-          <PanelTitle>Custom agent instructions</PanelTitle>
+          <PanelTitle>自定义 Agent 指令</PanelTitle>
         </PanelHeader>
         <PanelBody className="space-y-4">
           <p className="text-xs text-text-secondary">
-            These instructions are included with every test run for this application. Use them to provide context about
-            your app, set default behaviors, or specify login credentials.
+            这些指令会随此应用的每次测试运行一同发送，可用于补充应用背景信息、设置默认行为或指定登录凭据。
           </p>
 
           <div className="space-y-2">
@@ -155,11 +154,11 @@ function SettingsPage() {
               htmlFor="custom-instructions"
               className="font-mono text-2xs uppercase tracking-widest text-text-secondary"
             >
-              Instructions
+              指令
             </Label>
             <Textarea
               id="custom-instructions"
-              placeholder="Enter custom instructions for the test agent..."
+              placeholder="请输入给测试 Agent 的自定义指令..."
               value={customInstructions}
               onChange={(e) => setCustomInstructions(e.target.value)}
               maxLength={MAX_INSTRUCTIONS_LENGTH}
@@ -172,7 +171,7 @@ function SettingsPage() {
           </div>
 
           <div className="rounded-md border border-border-dim bg-surface-base p-4">
-            <p className="mb-3 font-mono text-2xs uppercase tracking-widest text-text-secondary">Examples</p>
+            <p className="mb-3 font-mono text-2xs uppercase tracking-widest text-text-secondary">示例</p>
             <ul className="space-y-2">
               {EXAMPLE_INSTRUCTIONS.map((example) => (
                 <li key={example} className="flex items-start gap-2 text-xs text-text-secondary">
@@ -192,14 +191,14 @@ function SettingsPage() {
               disabled={!hasInstructionsChanges}
               aria-label="app-settings-instructions-reset"
             >
-              Reset
+              重置
             </Button>
             <Button
               onClick={handleSaveInstructions}
               disabled={!hasInstructionsChanges || updateSettings.isPending}
               aria-label="app-settings-instructions-save"
             >
-              {updateSettings.isPending ? "Saving..." : "Save changes"}
+              {updateSettings.isPending ? "保存中..." : "保存更改"}
             </Button>
           </div>
         </PanelBody>
@@ -207,12 +206,11 @@ function SettingsPage() {
 
       <Panel>
         <PanelHeader>
-          <PanelTitle>Test scope guidelines</PanelTitle>
+          <PanelTitle>测试范围指南</PanelTitle>
         </PanelHeader>
         <PanelBody className="space-y-4">
           <p className="text-xs text-text-secondary">
-            These guidelines are read by the agents that plan, generate, and modify your test suite. Use them to say
-            what should not be tested, or what deserves extra coverage.
+            这些指南供负责规划、生成和修改测试套件的 Agent 读取，可用于说明不应测试的内容或需要重点覆盖的区域。
           </p>
 
           <div className="space-y-2">
@@ -220,11 +218,11 @@ function SettingsPage() {
               htmlFor="test-scope-guidelines"
               className="font-mono text-2xs uppercase tracking-widest text-text-secondary"
             >
-              Guidelines
+              指南
             </Label>
             <Textarea
               id="test-scope-guidelines"
-              placeholder="Enter guidelines for the plan-authoring agents..."
+              placeholder="请输入给测试规划 Agent 的指南..."
               value={testScopeGuidelines}
               onChange={(e) => setTestScopeGuidelines(e.target.value)}
               maxLength={MAX_INSTRUCTIONS_LENGTH}
@@ -237,7 +235,7 @@ function SettingsPage() {
           </div>
 
           <div className="rounded-md border border-border-dim bg-surface-base p-4">
-            <p className="mb-3 font-mono text-2xs uppercase tracking-widest text-text-secondary">Examples</p>
+            <p className="mb-3 font-mono text-2xs uppercase tracking-widest text-text-secondary">示例</p>
             <ul className="space-y-2">
               {EXAMPLE_TEST_SCOPE_GUIDELINES.map((example) => (
                 <li key={example} className="flex items-start gap-2 text-xs text-text-secondary">
@@ -257,24 +255,23 @@ function SettingsPage() {
               disabled={!hasGuidelinesChanges}
               aria-label="app-settings-guidelines-reset"
             >
-              Reset
+              重置
             </Button>
             <Button
               onClick={handleSaveGuidelines}
               disabled={!hasGuidelinesChanges || updateSettings.isPending}
               aria-label="app-settings-guidelines-save"
             >
-              {updateSettings.isPending ? "Saving..." : "Save changes"}
+              {updateSettings.isPending ? "保存中..." : "保存更改"}
             </Button>
           </div>
         </PanelBody>
       </Panel>
 
       <Alert>
-        <AlertTitle>How these are applied</AlertTitle>
+        <AlertTitle>生效方式</AlertTitle>
         <AlertDescription>
-          Agent instructions are appended to every test run prompt and apply at execution time. Testing guidelines are
-          read by the agents that author and modify your test suite (diff analysis, healing, resolution).
+          Agent 指令会附加到每次测试运行的提示词中，并在执行阶段生效；测试范围指南供编写和修改测试套件的 Agent（差异分析、自愈、问题解决）读取。
         </AlertDescription>
       </Alert>
 
@@ -318,8 +315,8 @@ function ConfigureWebDeploymentDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Configure deployment URL</DialogTitle>
-          <DialogDescription>Enter the frontend URL that tests for this application run against.</DialogDescription>
+          <DialogTitle>配置部署 URL</DialogTitle>
+          <DialogDescription>请输入该应用运行测试用例时访问的前端 URL。</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <DialogBody className="flex flex-col gap-4">
@@ -336,9 +333,9 @@ function ConfigureWebDeploymentDialog({
             </div>
           </DialogBody>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
             <Button type="submit" disabled={updateData.isPending || url.trim() === ""}>
-              {updateData.isPending ? "Saving..." : "Save"}
+              {updateData.isPending ? "保存中..." : "保存"}
             </Button>
           </DialogFooter>
         </form>
@@ -357,18 +354,17 @@ function WebDeploymentPanel() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Web deployment URL</PanelTitle>
+        <PanelTitle>Web 部署 URL</PanelTitle>
       </PanelHeader>
       <PanelBody className="space-y-4">
         <p className="text-xs text-text-secondary">
-          The frontend URL that tests for this application run against. Update it to point the test suite at a different
-          deployment (for example, a staging or preview environment).
+          该应用运行测试用例时访问的前端 URL。更新后可将测试套件指向其他部署环境（例如预发或预览环境）。
         </p>
 
         <div className="flex items-center gap-3 rounded-lg border border-border-dim bg-surface-base px-4 py-3">
           <GlobeIcon size={16} className="shrink-0 text-text-secondary" />
           <span className="min-w-0 flex-1 truncate font-mono text-sm text-text-secondary">
-            {savedUrl === "" ? "No URL configured" : savedUrl}
+            {savedUrl === "" ? "未配置 URL" : savedUrl}
           </span>
           <Button
             variant="outline"
@@ -377,7 +373,7 @@ function WebDeploymentPanel() {
             aria-label="app-settings-web-deployment-url-configure"
           >
             <PencilSimpleIcon size={14} />
-            Configure
+            配置
           </Button>
         </div>
       </PanelBody>
@@ -405,11 +401,11 @@ function LinkedRepositoryPanel() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Linked repository</PanelTitle>
+        <PanelTitle>关联仓库</PanelTitle>
       </PanelHeader>
       <PanelBody className="space-y-4">
         <p className="text-xs text-text-secondary">
-          The repository Autonoma watches for this application. Pull requests opened here are the ones it reviews.
+          Autonoma 为此应用监控的仓库，在此仓库中发起的拉取请求将接受评审。
         </p>
 
         <div className="flex items-center gap-3 rounded-lg border border-border-dim bg-surface-base px-4 py-3">
@@ -418,9 +414,9 @@ function LinkedRepositoryPanel() {
             <Skeleton className="h-4 min-w-0 flex-1" />
           ) : (
             <span className="min-w-0 flex-1 truncate font-mono text-sm text-text-secondary">
-              {repository == null ? "No repository linked" : repository.fullName}
+              {repository == null ? "未关联仓库" : repository.fullName}
               {repository != null && (
-                <span className="ml-2 text-2xs text-text-secondary">default branch: {repository.defaultBranch}</span>
+                <span className="ml-2 text-2xs text-text-secondary">默认分支：{repository.defaultBranch}</span>
               )}
             </span>
           )}
@@ -431,7 +427,7 @@ function LinkedRepositoryPanel() {
             aria-label="app-settings-repository-change"
           >
             <PencilSimpleIcon size={14} />
-            {repository == null ? "Link" : "Change"}
+            {repository == null ? "关联" : "更换"}
           </Button>
           {repository != null && (
             <Button
@@ -443,7 +439,7 @@ function LinkedRepositoryPanel() {
               aria-label="app-settings-repository-unlink"
             >
               <LinkBreakIcon size={14} />
-              {unlinkRepository.isPending ? "Unlinking..." : "Unlink"}
+              {unlinkRepository.isPending ? "解除关联中..." : "解除关联"}
             </Button>
           )}
         </div>
@@ -470,8 +466,8 @@ function ChangeRepositoryDialog({
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Link a repository</DialogTitle>
-          <DialogDescription>Pull requests opened on this repository are the ones Autonoma reviews.</DialogDescription>
+          <DialogTitle>关联仓库</DialogTitle>
+          <DialogDescription>Autonoma 将评审在此仓库中发起的拉取请求。</DialogDescription>
         </DialogHeader>
         <Suspense fallback={<RepositoryPickerSkeleton />}>
           <RepositoryPicker applicationId={applicationId} onDone={() => onOpenChange(false)} />
@@ -495,7 +491,7 @@ function RepositoryPicker({ applicationId, onDone }: { applicationId: string; on
     <>
       <DialogBody className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="linked-repository">Repository</Label>
+          <Label htmlFor="linked-repository">仓库</Label>
           <Select
             value={selectedRepoId != null ? String(selectedRepoId) : ""}
             onValueChange={(value) => {
@@ -504,7 +500,7 @@ function RepositoryPicker({ applicationId, onDone }: { applicationId: string; on
             }}
           >
             <SelectTrigger id="linked-repository" className="w-full">
-              <SelectValue placeholder="Select a repository">
+              <SelectValue placeholder="请选择仓库">
                 {repos.find((repo) => repo.id === selectedRepoId)?.fullName}
               </SelectValue>
             </SelectTrigger>
@@ -514,7 +510,7 @@ function RepositoryPicker({ applicationId, onDone }: { applicationId: string; on
                 return (
                   <SelectItem key={repo.id} value={String(repo.id)} disabled={isLinkedToOtherApp}>
                     {isLinkedToOtherApp
-                      ? `${repo.fullName} (linked to ${repo.applicationName ?? "another app"})`
+                      ? `${repo.fullName}（已关联到 ${repo.applicationName ?? "其他应用"}）`
                       : repo.fullName}
                   </SelectItem>
                 );
@@ -524,9 +520,9 @@ function RepositoryPicker({ applicationId, onDone }: { applicationId: string; on
         </div>
       </DialogBody>
       <DialogFooter>
-        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+        <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
         <Button onClick={handleSave} disabled={selectedRepoId == null || linkRepository.isPending}>
-          {linkRepository.isPending ? "Saving..." : "Link repository"}
+          {linkRepository.isPending ? "保存中..." : "关联仓库"}
         </Button>
       </DialogFooter>
     </>
@@ -550,18 +546,18 @@ function DangerZonePanel() {
     <>
       <Panel>
         <PanelHeader>
-          <PanelTitle>Danger zone</PanelTitle>
+          <PanelTitle>危险操作</PanelTitle>
         </PanelHeader>
         <PanelBody>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-text-primary">Delete application</p>
+              <p className="text-xs font-medium text-text-primary">删除应用</p>
               <p className="text-xs text-text-secondary">
-                Permanently remove this application and all its data. This action cannot be undone.
+                永久移除此应用及其所有数据，此操作无法撤销。
               </p>
             </div>
             <Button variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
-              Delete
+              删除
             </Button>
           </div>
         </PanelBody>

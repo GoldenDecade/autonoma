@@ -14,9 +14,8 @@ export function OrgScopeNote({ children }: { children: string }) {
     <div className="flex items-start gap-2.5 border border-border-dim bg-surface-base px-4 py-3">
       <BuildingsIcon size={15} className="mt-0.5 shrink-0 text-text-secondary" />
       <p className="text-xs text-text-secondary">
-        {children} They apply to every application in{" "}
-        <span className="font-medium text-text-primary">{activeOrg?.name ?? "this organization"}</span>, not just this
-        one.
+        {children}这些设置会应用于{" "}
+        <span className="font-medium text-text-primary">{activeOrg?.name ?? "当前组织"}</span> 中的所有应用，而非仅限于当前应用。
       </p>
     </div>
   );

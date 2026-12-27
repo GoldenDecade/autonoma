@@ -7,7 +7,7 @@ import { BillingPanel } from "./-billing-panel";
 import { BillingSkeleton } from "./-billing-skeleton";
 
 export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/settings/billing/")({
-  errorComponent: ({ reset }) => <RouteErrorState message="We couldn't load your billing." reset={reset} />,
+  errorComponent: ({ reset }) => <RouteErrorState message="无法加载账单信息。" reset={reset} />,
   component: BillingPage,
 });
 
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/setti
 function BillingPage() {
   return (
     <SettingsScroll className="flex flex-col gap-4">
-      <OrgScopeNote>Credits and billing are shared.</OrgScopeNote>
+      <OrgScopeNote>额度与账单按组织共享。</OrgScopeNote>
       <Suspense fallback={<BillingSkeleton />}>
         <BillingPanel />
       </Suspense>

@@ -19,14 +19,14 @@ import { SettingsScroll } from "../-settings-scroll";
  * still refused - by the server, with an error that explains why, which is the right place for it.
  */
 export const Route = createFileRoute("/_blacklight/_app-shell/app/$appSlug/settings/users/")({
-  errorComponent: ({ reset }) => <RouteErrorState message="We couldn't load your members." reset={reset} />,
+  errorComponent: ({ reset }) => <RouteErrorState message="无法加载成员列表。" reset={reset} />,
   component: UsersPage,
 });
 
 function UsersPage() {
   return (
     <SettingsScroll className="flex flex-col gap-4">
-      <OrgScopeNote>Members can see and change every application here.</OrgScopeNote>
+      <OrgScopeNote>成员可以查看和修改这里的所有应用。</OrgScopeNote>
       <MembersPanel />
       <Suspense fallback={<YourOrganizationsPanelSkeleton />}>
         <YourOrganizationsPanel />

@@ -34,10 +34,10 @@ export function PreviewRail({ selection, onSelect, onAddFromAnotherRepo }: Previ
 
   return (
     <nav
-      aria-label="Preview environment sections"
+      aria-label="预览环境分区"
       className="flex shrink-0 flex-col gap-6 lg:w-52 lg:min-h-0 lg:overflow-y-auto"
     >
-      <RailGroup label="Apps">
+      <RailGroup label="应用">
         {draft.apps.map((app) => (
           <RailItem
             key={app.id}
@@ -45,7 +45,7 @@ export function PreviewRail({ selection, onSelect, onAddFromAnotherRepo }: Previ
             active={selection?.kind === "app" && selection.id === app.id}
             onClick={() => onSelect({ kind: "app", id: app.id })}
           >
-            {app.name.trim() === "" ? <span className="italic">new app</span> : app.name}
+            {app.name.trim() === "" ? <span className="italic">新建应用</span> : app.name}
           </RailItem>
         ))}
         <DropdownMenu>
@@ -53,23 +53,23 @@ export function PreviewRail({ selection, onSelect, onAddFromAnotherRepo }: Previ
             render={
               <button type="button" className={railItemClassName(false)}>
                 <PlusIcon size={14} className="shrink-0" />
-                <span className="truncate">New app</span>
+                <span className="truncate">新建应用</span>
               </button>
             }
           />
           <DropdownMenuContent align="start">
             <DropdownMenuItem onClick={() => onSelect({ kind: "app", id: addApp(primaryRepoFullName) })}>
-              This repo
+              当前仓库
               {primaryRepoShortName != null ? (
                 <span className="ml-1 text-text-secondary">({primaryRepoShortName})</span>
               ) : undefined}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onAddFromAnotherRepo}>Another repo</DropdownMenuItem>
+            <DropdownMenuItem onClick={onAddFromAnotherRepo}>其他仓库</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </RailGroup>
 
-      <RailGroup label="Services">
+      <RailGroup label="服务">
         {draft.services.map((service) => (
           <RailItem
             key={service.id}
@@ -77,7 +77,7 @@ export function PreviewRail({ selection, onSelect, onAddFromAnotherRepo }: Previ
             active={selection?.kind === "service" && selection.id === service.id}
             onClick={() => onSelect({ kind: "service", id: service.id })}
           >
-            {service.name.trim() === "" ? <span className="italic">unnamed</span> : service.name}
+            {service.name.trim() === "" ? <span className="italic">未命名</span> : service.name}
           </RailItem>
         ))}
         <DropdownMenu>
@@ -85,7 +85,7 @@ export function PreviewRail({ selection, onSelect, onAddFromAnotherRepo }: Previ
             render={
               <button type="button" className={railItemClassName(false)}>
                 <PlusIcon size={14} className="shrink-0" />
-                <span className="truncate">Attach</span>
+                <span className="truncate">挂载服务</span>
               </button>
             }
           />
@@ -108,7 +108,7 @@ export function PreviewRail({ selection, onSelect, onAddFromAnotherRepo }: Previ
           repos other apps are pulled from - so it's absent for a single-repo app and
           appears the moment one is added via "New app -> Another repo". */}
       {draft.repos.length > 0 ? (
-        <RailGroup label="Repositories">
+        <RailGroup label="仓库">
           {draft.repos.map((repo) => (
             <RailItem
               key={repo.id}
@@ -116,7 +116,7 @@ export function PreviewRail({ selection, onSelect, onAddFromAnotherRepo }: Previ
               active={selection?.kind === "repo" && selection.id === repo.id}
               onClick={() => onSelect({ kind: "repo", id: repo.id })}
             >
-              {repo.repo.trim() === "" ? <span className="italic">new repo</span> : repo.repo}
+              {repo.repo.trim() === "" ? <span className="italic">新仓库</span> : repo.repo}
             </RailItem>
           ))}
         </RailGroup>
