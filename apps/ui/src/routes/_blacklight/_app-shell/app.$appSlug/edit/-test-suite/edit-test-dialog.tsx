@@ -46,8 +46,8 @@ export function EditTestDialog({
       <DialogBackdrop />
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit test</DialogTitle>
-          <DialogDescription>Update the test plan or change its scenario.</DialogDescription>
+          <DialogTitle>编辑用例</DialogTitle>
+          <DialogDescription>更新测试计划或更改所属测试场景。</DialogDescription>
         </DialogHeader>
         <Suspense fallback={<Skeleton className="mx-6 mb-6 h-64 w-auto" />}>
           <EditTestFormContent
@@ -103,7 +103,7 @@ function EditTestFormContent({
       <DialogBody className="flex flex-col gap-4">
         {scenarios != null && scenarios.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <Label>Scenario</Label>
+            <Label>测试场景</Label>
             <Select<string>
               value={scenarioId === "" ? NO_SCENARIO_VALUE : scenarioId}
               onValueChange={(value) => {
@@ -114,7 +114,7 @@ function EditTestFormContent({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_SCENARIO_VALUE}>None</SelectItem>
+                <SelectItem value={NO_SCENARIO_VALUE}>无</SelectItem>
                 {scenarios.map((scenario) => (
                   <SelectItem key={scenario.id} value={scenario.id}>
                     {scenario.name}
@@ -127,11 +127,11 @@ function EditTestFormContent({
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="edit-test-plan">
-            Plan <span className="text-status-critical">*</span>
+            测试计划 <span className="text-status-critical">*</span>
           </Label>
           <Textarea
             id="edit-test-plan"
-            placeholder="Write your test plan in markdown..."
+            placeholder="使用 Markdown 编写测试计划..."
             value={plan}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setPlan(e.target.value)}
             className="min-h-48 resize-none"
@@ -141,10 +141,10 @@ function EditTestFormContent({
 
       <DialogFooter>
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
-          Cancel
+          取消
         </Button>
         <Button type="submit" disabled={!isValid || updateTest.isPending} size="sm">
-          {updateTest.isPending ? "Saving..." : "Save"}
+          {updateTest.isPending ? "保存中..." : "保存"}
         </Button>
       </DialogFooter>
     </form>

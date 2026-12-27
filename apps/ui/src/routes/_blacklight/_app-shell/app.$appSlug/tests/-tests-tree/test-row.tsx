@@ -43,8 +43,8 @@ export function TestRow({ node, level }: TestRowProps) {
         void navigate({ to: "/app/$appSlug/runs", params: { appSlug: currentApp.slug } });
       },
     }),
-    successToast: { title: "Test run started" },
-    errorToast: { title: "Failed to start test run" },
+    successToast: { title: "已开始运行用例" },
+    errorToast: { title: "启动用例运行失败" },
   });
 
   function handleRun(e: React.MouseEvent<HTMLButtonElement>) {
@@ -75,8 +75,8 @@ export function TestRow({ node, level }: TestRowProps) {
         {isModified && (
           <span
             className="size-1.5 shrink-0 bg-primary"
-            aria-label="Modified on this branch"
-            title="Modified on this branch"
+            aria-label="当前分支已修改"
+            title="当前分支已修改"
           />
         )}
       </button>
@@ -84,8 +84,8 @@ export function TestRow({ node, level }: TestRowProps) {
         type="button"
         onClick={handleRun}
         disabled={runTest.isPending}
-        aria-label={`Run ${node.name}`}
-        title={`Run ${node.name}`}
+        aria-label={`运行 ${node.name}`}
+        title={`运行 ${node.name}`}
         className="shrink-0 rounded p-0.5 text-text-secondary opacity-0 transition-opacity hover:bg-surface-raised hover:text-primary-ink focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-100"
       >
         {runTest.isPending ? <BrailleSpinner animation="braille" size="sm" /> : <Play className="size-3.5" />}

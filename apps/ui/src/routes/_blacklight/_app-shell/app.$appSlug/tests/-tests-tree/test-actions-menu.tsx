@@ -19,8 +19,8 @@ export function TestActionsMenu({ onRename, onDelete }: TestActionsMenuProps) {
       <DropdownMenuTrigger>
         <button
           type="button"
-          className="shrink-0 rounded p-0.5 text-text-tertiary hover:bg-surface-base hover:text-text-secondary"
-          aria-label="Test actions"
+          className="shrink-0 rounded p-0.5 text-text-secondary hover:bg-surface-base hover:text-text-primary"
+          aria-label="用例操作"
         >
           <DotsThreeIcon size={14} />
         </button>
@@ -28,11 +28,11 @@ export function TestActionsMenu({ onRename, onDelete }: TestActionsMenuProps) {
       <DropdownMenuContent>
         <DropdownMenuItem onClick={onRename}>
           <PencilSimpleIcon size={14} className="mr-2" />
-          Rename
+          重命名
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onDelete} className="text-status-critical">
           <TrashIcon size={14} className="mr-2" />
-          Delete
+          删除
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

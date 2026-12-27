@@ -42,7 +42,7 @@ function GenerationsTable() {
     {
       id: "name",
       accessorKey: "testName",
-      header: "Test name",
+      header: "用例名称",
       size: 400,
       enableSorting: true,
       cell: ({ row }) => (
@@ -62,7 +62,7 @@ function GenerationsTable() {
     {
       id: "status",
       accessorKey: "status",
-      header: "Status",
+      header: "状态",
       size: 140,
       enableSorting: true,
       cell: ({ row }) => (
@@ -74,7 +74,7 @@ function GenerationsTable() {
     {
       id: "steps",
       accessorKey: "stepCount",
-      header: "Steps",
+      header: "步骤数",
       size: 100,
       enableSorting: true,
       cell: ({ row }) => <span className="text-sm text-text-secondary">{row.original.stepCount}</span>,
@@ -82,7 +82,7 @@ function GenerationsTable() {
     {
       id: "createdAt",
       accessorKey: "createdAt",
-      header: "Created",
+      header: "创建时间",
       size: 160,
       enableSorting: true,
       cell: ({ row }) => (
@@ -96,9 +96,9 @@ function GenerationsTable() {
       <Panel className="min-h-0 flex-1">
         <PanelHeader className="flex items-center gap-2">
           <LightningIcon size={14} className="text-text-secondary" />
-          <PanelTitle>All generations</PanelTitle>
+          <PanelTitle>全部生成记录</PanelTitle>
           <span className="ml-auto whitespace-nowrap font-mono text-2xs tabular-nums text-text-secondary">
-            {filteredGenerations.length} total
+            共 {filteredGenerations.length} 条
           </span>
           <div className="relative w-64 max-w-full">
             <MagnifyingGlassIcon
@@ -107,7 +107,7 @@ function GenerationsTable() {
             />
             <Input
               type="search"
-              placeholder="Filter by name..."
+              placeholder="按名称筛选..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-8 pl-8 text-sm"
@@ -131,7 +131,7 @@ function GenerationsTable() {
                 {children}
               </AppLink>
             )}
-            emptyMessage={query === "" ? "No generations yet." : "No generations match your filter."}
+            emptyMessage={query === "" ? "暂无生成记录。" : "没有符合筛选条件的生成记录。"}
           />
         </PanelBody>
       </Panel>
@@ -144,7 +144,7 @@ function GenerationsTableSkeleton() {
     <Panel>
       <PanelHeader className="flex items-center gap-2">
         <LightningIcon size={14} className="text-text-secondary" />
-        <PanelTitle>All generations</PanelTitle>
+        <PanelTitle>全部生成记录</PanelTitle>
       </PanelHeader>
       <PanelBody className="p-4">
         <TableSkeleton rows={6} />
@@ -157,8 +157,8 @@ function GenerationsPage() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-medium tracking-tight text-text-primary">Generations</h1>
-        <p className="mt-1 font-mono text-xs text-text-secondary">Admin-only: every generation for this app.</p>
+        <h1 className="text-2xl font-medium tracking-tight text-text-primary">生成记录</h1>
+        <p className="mt-1 font-mono text-xs text-text-secondary">仅管理员可见：此应用的全部生成记录。</p>
       </header>
 
       <GenerationsTable />

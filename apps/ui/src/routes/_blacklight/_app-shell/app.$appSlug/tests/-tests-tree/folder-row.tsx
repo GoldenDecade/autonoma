@@ -64,7 +64,7 @@ export function FolderRow({ node, level, siblingFolderIds }: FolderRowProps) {
         <button
           type="button"
           onClick={handleChevronClick}
-          className="w-4 shrink-0 text-text-tertiary hover:text-text-secondary"
+          className="w-4 shrink-0 text-text-secondary hover:text-text-primary"
         >
           {isExpanded ? <CaretDownIcon size={14} /> : <CaretRightIcon size={14} />}
         </button>
@@ -79,7 +79,7 @@ export function FolderRow({ node, level, siblingFolderIds }: FolderRowProps) {
           )}
           <span className={cn("truncate", hasNewTest ? "text-primary-ink" : "text-text-secondary")}>{node.name}</span>
         </button>
-        <span className="ml-auto shrink-0 text-xs text-text-tertiary">{node.children.length}</span>
+        <span className="ml-auto shrink-0 text-xs text-text-secondary">{node.children.length}</span>
         <FolderActionsMenu
           onNewSubfolder={() => openCreateFolder(node.id)}
           onRename={() => openRename("folder", node.id, node.name)}

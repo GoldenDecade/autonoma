@@ -95,24 +95,24 @@ function MetaDetails({
             />
           }
         >
-          Details
+          详情
           <CaretDownIcon size={10} className="transition-transform group-data-[popup-open]:rotate-180" />
         </PopoverTrigger>
         <PopoverContent align="end">
           <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2 whitespace-nowrap">
-            <dt className="text-3xs uppercase tracking-wide text-text-tertiary">Source</dt>
+            <dt className="text-3xs uppercase tracking-wide text-text-secondary">源分支</dt>
             <dd className="text-xs text-text-primary">{headRef}</dd>
 
-            <dt className="text-3xs uppercase tracking-wide text-text-tertiary">Base</dt>
+            <dt className="text-3xs uppercase tracking-wide text-text-secondary">目标分支</dt>
             <dd className="text-xs text-text-primary">{resolvedBaseRef}</dd>
 
-            <dt className="text-3xs uppercase tracking-wide text-text-tertiary">Commits</dt>
+            <dt className="text-3xs uppercase tracking-wide text-text-secondary">提交数</dt>
             <dd className="text-xs text-text-primary">
-              {commitsCount} {commitsCount === 1 ? "commit" : "commits"}
+              {commitsCount} 次提交
               {headSha != null && ` · ${headSha.slice(0, 7)}`}
             </dd>
 
-            <dt className="text-3xs uppercase tracking-wide text-text-tertiary">Created</dt>
+            <dt className="text-3xs uppercase tracking-wide text-text-secondary">创建时间</dt>
             <dd className="text-xs text-text-primary">
               {createdAt != null ? `${formatRelativeTime(createdAt)} · ${formatDate(createdAt)}` : "-"}
             </dd>

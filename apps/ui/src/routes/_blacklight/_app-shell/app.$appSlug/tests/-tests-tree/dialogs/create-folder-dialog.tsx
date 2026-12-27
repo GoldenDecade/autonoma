@@ -43,7 +43,7 @@ export function CreateFolderDialog({ open, onOpenChange, applicationId, parentId
       <DialogBackdrop />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New folder</DialogTitle>
+          <DialogTitle>新建文件夹</DialogTitle>
         </DialogHeader>
         <form
           className="flex flex-col gap-4 px-6 py-4"
@@ -53,21 +53,21 @@ export function CreateFolderDialog({ open, onOpenChange, applicationId, parentId
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="create-folder-name">Name</Label>
+            <Label htmlFor="create-folder-name">名称</Label>
             <Input
               id="create-folder-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Folder name"
+              placeholder="文件夹名称"
               autoFocus
             />
           </div>
           {createFolder.error != null && <p className="text-sm text-status-critical">{createFolder.error.message}</p>}
         </form>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
           <Button onClick={handleCreate} disabled={createFolder.isPending || name.trim().length === 0}>
-            {createFolder.isPending ? "Creating..." : "Create"}
+            {createFolder.isPending ? "创建中..." : "创建"}
           </Button>
         </DialogFooter>
       </DialogContent>

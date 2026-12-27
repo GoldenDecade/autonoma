@@ -43,13 +43,14 @@ export function EditTestDetail({ snapshotId, testCase, run }: EditTestDetailProp
                 disabled={startRuns.isPending}
               >
                 <LightningIcon size={14} />
-                Generate
+                生成
               </Button>
             )}
             <Button
               variant="ghost"
               size="icon-xs"
-              className="text-text-tertiary hover:text-text-primary"
+              className="text-text-secondary hover:text-text-primary"
+              aria-label="编辑用例"
               onClick={() => setShowEditDialog(true)}
             >
               <PencilSimpleIcon size={14} />
@@ -57,7 +58,8 @@ export function EditTestDetail({ snapshotId, testCase, run }: EditTestDetailProp
             <Button
               variant="ghost"
               size="icon-xs"
-              className="text-text-tertiary hover:text-status-critical"
+              className="text-text-secondary hover:text-status-critical"
+              aria-label="删除用例"
               onClick={() => removeTest.mutate({ snapshotId, testCaseId: testCase.id })}
               disabled={removeTest.isPending}
             >
@@ -87,8 +89,8 @@ export function EditTestDetail({ snapshotId, testCase, run }: EditTestDetailProp
 
 export function EditTestDetailEmpty() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2 text-text-tertiary">
-      <p className="text-sm">Select a test to view details</p>
+    <div className="flex h-full flex-col items-center justify-center gap-2 text-text-secondary">
+      <p className="text-sm">请选择一个用例查看详情</p>
     </div>
   );
 }
@@ -113,8 +115,25 @@ function generationBadgeVariant(
   }
 }
 
+function generationStatusLabel(status: string): string {
+  switch (status) {
+    case "success":
+      return "通过";
+    case "failed":
+      return "失败";
+    case "running":
+      return "运行中";
+    case "queued":
+      return "排队中";
+    case "pending":
+      return "等待中";
+    default:
+      return status;
+  }
+}
+
 function GenerationBadge({ status }: { status: string }) {
-  return <Badge variant={generationBadgeVariant(status)}>{status}</Badge>;
+  return <Badge variant={generationBadgeVariant(status)}>{generationStatusLabel(status)}</Badge>;
 }
 
 // ─── Plan Tab ────────────────────────────────────────────────────────────────
@@ -122,8 +141,8 @@ function GenerationBadge({ status }: { status: string }) {
 export function TestPlanView({ plan }: { plan: { prompt: string } | null }) {
   if (plan == null) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-12 text-text-tertiary">
-        <p className="text-sm">No plan defined</p>
+      <div className="flex flex-col items-center justify-center gap-2 py-12 text-text-secondary">
+        <p className="text-sm">未定义测试计划</p>
       </div>
     );
   }

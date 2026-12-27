@@ -28,10 +28,10 @@ export function PRPreviewCell({
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-        aria-label="Open the preview environment"
+        aria-label="打开预览环境"
         className="relative z-10 inline-flex shrink-0 items-center gap-0.5 font-mono text-2xs text-primary-ink hover:underline"
       >
-        open
+        打开
         <ArrowUpRightIcon size={11} weight="bold" />
       </Link>
     </span>

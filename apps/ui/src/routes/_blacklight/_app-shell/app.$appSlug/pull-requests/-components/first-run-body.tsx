@@ -21,9 +21,9 @@ const CUBE_BY_KIND: Record<InFlightPipelineKind, AgentCubeState> = {
 };
 
 const HEADLINE_BY_KIND: Record<InFlightPipelineKind, string> = {
-  building: "Building the preview environment.",
-  pending_checks: "The preview is up. Waiting on checks.",
-  analyzing: "Running your test suite against the preview.",
+  building: "正在构建预览环境。",
+  pending_checks: "预览环境已就绪，正在等待检查。",
+  analyzing: "正在预览环境中运行用例集。",
 };
 
 /**
@@ -38,11 +38,11 @@ export function FirstRunBody({ kind, prNumber }: { kind: InFlightPipelineKind; p
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-4xs font-semibold uppercase tracking-widest text-primary-ink">
-            Your first review · #{prNumber}
+            首次评审 · #{prNumber}
           </span>
           <h3 className="text-base font-semibold text-text-primary">{HEADLINE_BY_KIND[kind]}</h3>
           <p className="text-sm leading-relaxed text-text-secondary">
-            The verdict arrives as a comment on the pull request. You do not need to keep this open.
+            评审结论将以评论形式发送至拉取请求，您无需保持此页面打开。
           </p>
         </div>
 

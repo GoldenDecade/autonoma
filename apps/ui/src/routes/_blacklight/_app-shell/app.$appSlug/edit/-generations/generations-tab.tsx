@@ -12,6 +12,14 @@ const STATUS_BADGE_VARIANT = {
   failed: "status-failed",
 } as const;
 
+const STATUS_LABELS: Record<NamedRun["status"], string> = {
+  pending: "等待中",
+  queued: "排队中",
+  running: "运行中",
+  success: "通过",
+  failed: "失败",
+};
+
 export function GenerationsTab({ snapshotId }: { snapshotId: string }) {
   const { data: session } = useEditSession(snapshotId);
   const startRuns = useStartRuns();
@@ -22,30 +30,30 @@ export function GenerationsTab({ snapshotId }: { snapshotId: string }) {
   return (
     <div className="grid h-[calc(100dvh-340px)] grid-cols-3 gap-4">
       <Column
-        title="Not run"
+        title="未运行"
         count={session.testsAwaitingRun.length}
         action={
           session.testsAwaitingRun.length > 0 ? (
             <Button size="xs" onClick={runAll} disabled={startRuns.isPending}>
               <LightningIcon size={12} />
-              {startRuns.isPending ? "Starting..." : "Generate all"}
+              {startRuns.isPending ? "启动中..." : "全部生成"}
             </Button>
           ) : undefined
         }
-        emptyMessage="Every changed test has been run"
+        emptyMessage="所有已变更的用例均已运行"
       >
         {session.testsAwaitingRun.map((test) => (
           <AwaitingRunCard key={test.testCaseId} test={test} />
         ))}
       </Column>
 
-      <Column title="In Progress" count={session.activeRuns.length} emptyMessage="No runs in progress">
+      <Column title="进行中" count={session.activeRuns.length} emptyMessage="暂无进行中的运行">
         {session.activeRuns.map((run) => (
           <RunCard key={run.runId} run={run} />
         ))}
       </Column>
 
-      <Column title="Completed" count={session.finishedRuns.length} emptyMessage="No completed runs">
+      <Column title="已完成" count={session.finishedRuns.length} emptyMessage="暂无已完成的运行">
         {session.finishedRuns.map((run) => (
           <RunCard key={run.runId} run={run} />
         ))}
@@ -109,7 +117,7 @@ function RunCard({ run }: { run: NamedRun }) {
         <CardContent className="flex items-center justify-between gap-2">
           <span className="truncate font-mono text-sm text-text-primary">{run.testCaseName}</span>
           <Badge variant={STATUS_BADGE_VARIANT[run.status]} className="shrink-0">
-            {run.status}
+            {STATUS_LABELS[run.status]}
           </Badge>
         </CardContent>
       </Card>

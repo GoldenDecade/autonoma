@@ -7,9 +7,9 @@ type CheckpointSource = RouterOutputs["branches"]["snapshotHistory"][number]["so
  * type error here instead of a checkpoint rendering a raw enum name at a customer.
  */
 const TRIGGER_LABELS: Record<CheckpointSource, string> = {
-    GITHUB_PUSH: "on push",
-    MANUAL: "run by hand",
-    WEBHOOK: "via webhook",
+    GITHUB_PUSH: "代码推送触发",
+    MANUAL: "手动运行",
+    WEBHOOK: "Webhook 触发",
 };
 
 export function checkpointTriggerLabel(source: CheckpointSource): string {

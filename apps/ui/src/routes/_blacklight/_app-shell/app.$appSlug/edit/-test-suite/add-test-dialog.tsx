@@ -45,8 +45,8 @@ export function AddTestDialog({ snapshotId, open, onOpenChange }: AddTestDialogP
       <DialogBackdrop />
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add test</DialogTitle>
-          <DialogDescription>Add a new test to the snapshot being edited.</DialogDescription>
+          <DialogTitle>添加用例</DialogTitle>
+          <DialogDescription>向当前编辑中的快照添加新用例。</DialogDescription>
         </DialogHeader>
         <Suspense fallback={<Skeleton className="mx-6 mb-6 h-64 w-auto" />}>
           <AddTestFormContent snapshotId={snapshotId} onClose={() => onOpenChange(false)} />
@@ -112,8 +112,8 @@ function AddTestFormContent({ snapshotId, onClose }: { snapshotId: string; onClo
       } catch (error) {
         Sentry.captureException(error);
         toastManager.add({
-          title: "Could not read uploaded tests",
-          description: `Each file must start with YAML frontmatter that includes a description of at least ${MIN_DESCRIPTION_LENGTH} characters.`,
+          title: "无法读取上传的用例文件",
+          description: `每个文件必须以 YAML frontmatter 开头，且包含至少 ${MIN_DESCRIPTION_LENGTH} 个字符的 description 描述。`,
           type: "critical",
         });
         return;
@@ -141,7 +141,7 @@ function AddTestFormContent({ snapshotId, onClose }: { snapshotId: string; onClo
       <DialogBody className="flex flex-col gap-4">
         {folders.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <Label>Folder</Label>
+            <Label>文件夹</Label>
             <Select<string> value={folderId} onValueChange={(value) => setFolderId(value ?? "")}>
               <SelectTrigger className="w-full">
                 <SelectValue>{folders.find((f) => f.id === folderId)?.name}</SelectValue>
@@ -159,7 +159,7 @@ function AddTestFormContent({ snapshotId, onClose }: { snapshotId: string; onClo
 
         {scenarios != null && scenarios.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <Label>Scenario</Label>
+            <Label>测试场景</Label>
             <Select<string>
               value={scenarioId === "" ? NO_SCENARIO_VALUE : scenarioId}
               onValueChange={(value) => {
@@ -170,7 +170,7 @@ function AddTestFormContent({ snapshotId, onClose }: { snapshotId: string; onClo
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_SCENARIO_VALUE}>None</SelectItem>
+                <SelectItem value={NO_SCENARIO_VALUE}>无</SelectItem>
                 {scenarios.map((scenario) => (
                   <SelectItem key={scenario.id} value={scenario.id}>
                     {scenario.name}
@@ -183,45 +183,44 @@ function AddTestFormContent({ snapshotId, onClose }: { snapshotId: string; onClo
 
         <Tabs value={activeTab} onValueChange={(v: string) => setActiveTab(v as AddTab)}>
           <TabsList>
-            <TabsTrigger value="text">Text</TabsTrigger>
-            <TabsTrigger value="upload">Upload files</TabsTrigger>
+            <TabsTrigger value="text">文本输入</TabsTrigger>
+            <TabsTrigger value="upload">上传文件</TabsTrigger>
           </TabsList>
 
           <TabsContent value="text" className="mt-3 flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="add-test-name">
-                Name <span className="text-status-critical">*</span>
+                名称 <span className="text-status-critical">*</span>
               </Label>
               <Input
                 id="add-test-name"
-                placeholder="My test plan"
+                placeholder="输入用例名称"
                 value={name}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
               />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="add-test-description">
-                Description <span className="text-status-critical">*</span>
+                描述 <span className="text-status-critical">*</span>
               </Label>
               <Textarea
                 id="add-test-description"
-                placeholder="State what the test verifies: what the user does, what should happen, and why it matters..."
+                placeholder="说明该用例验证什么：用户操作、预期结果及其重要性..."
                 value={description}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
                 className="min-h-20 resize-none"
               />
               <p className="text-2xs text-text-secondary">
-                State what the test does - a specific, falsifiable claim about the expected behavior, not the steps. Set
-                once at creation and cannot be edited later (at least {MIN_DESCRIPTION_LENGTH} characters).
+                请描述该用例验证的预期行为（具体、可证伪的结论，而非具体操作步骤）。创建后不可修改（至少 {MIN_DESCRIPTION_LENGTH} 个字符）。
               </p>
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="add-test-plan">
-                Plan <span className="text-status-critical">*</span>
+                测试计划 <span className="text-status-critical">*</span>
               </Label>
               <Textarea
                 id="add-test-plan"
-                placeholder="Write your test plan in markdown..."
+                placeholder="使用 Markdown 编写测试计划..."
                 value={text}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
                 className="min-h-32 resize-none"
@@ -232,8 +231,7 @@ function AddTestFormContent({ snapshotId, onClose }: { snapshotId: string; onClo
           <TabsContent value="upload" className="mt-3 flex flex-col gap-2">
             <MarkdownFileInput files={files} onChange={setFiles} />
             <p className="text-2xs text-text-secondary">
-              Each file must start with YAML frontmatter that includes a <code>description</code> (at least{" "}
-              {MIN_DESCRIPTION_LENGTH} characters) stating what the test verifies.
+              每个文件必须以 YAML frontmatter 开头，并包含至少 {MIN_DESCRIPTION_LENGTH} 个字符的 <code>description</code> 字段说明验证目标。
             </p>
           </TabsContent>
         </Tabs>
@@ -241,14 +239,14 @@ function AddTestFormContent({ snapshotId, onClose }: { snapshotId: string; onClo
 
       <DialogFooter>
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
-          Cancel
+          取消
         </Button>
         <Button type="submit" disabled={!isValid || isSubmitting} size="sm">
           {isSubmitting
-            ? "Adding..."
+            ? "添加中..."
             : activeTab === "upload" && files.length > 1
-              ? `Add ${files.length} tests`
-              : "Add test"}
+              ? `添加 ${files.length} 个用例`
+              : "添加用例"}
         </Button>
       </DialogFooter>
     </form>
@@ -288,7 +286,7 @@ function MarkdownFileInput({ files, onChange }: { files: File[]; onChange: (file
         className="flex h-9 w-full items-center gap-2 border border-dashed border-border-mid bg-transparent px-3 font-mono text-2xs text-text-secondary transition-colors hover:border-border-highlight hover:text-text-primary"
       >
         <UploadSimpleIcon size={14} className="shrink-0" />
-        {files.length === 0 ? "Upload markdown files" : "Add more files"}
+        {files.length === 0 ? "上传 Markdown 文件" : "继续添加文件"}
       </button>
       {files.length > 0 && (
         <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
@@ -301,7 +299,8 @@ function MarkdownFileInput({ files, onChange }: { files: File[]; onChange: (file
               <button
                 type="button"
                 onClick={() => remove(i)}
-                className="shrink-0 text-text-tertiary transition-colors hover:text-text-primary"
+                aria-label={`移除 ${file.name}`}
+                className="shrink-0 text-text-secondary transition-colors hover:text-text-primary"
               >
                 <XIcon size={12} />
               </button>

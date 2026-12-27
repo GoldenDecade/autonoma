@@ -35,16 +35,16 @@ function EditPage() {
             <Button
               variant="ghost"
               size="xs"
-              className="gap-1.5 text-text-tertiary"
+              className="gap-1.5 text-text-secondary"
               render={<AppLink to="/app/$appSlug/tests" />}
             >
               <ArrowLeftIcon size={12} />
-              Back to tests
+              返回测试用例
             </Button>
           </div>
-          <h1 className="text-2xl font-medium tracking-tight text-text-primary">Edit Test Suite</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-text-primary">编辑用例集</h1>
           <p className="mt-1 font-mono text-xs text-text-secondary">
-            Make changes to the test suite on branch {branch.name}
+            修改分支 {branch.name} 上的用例集
           </p>
         </div>
       </header>
@@ -86,9 +86,9 @@ function StartEditSession({ branchId }: { branchId: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-text-secondary">
       <PencilSimpleIcon size={32} />
-      <p className="text-sm">Start an editing session to modify the test suite</p>
+      <p className="text-sm">开启编辑会话以修改用例集</p>
       <Button onClick={() => startEdit.mutate({ branchId })} disabled={startEdit.isPending}>
-        {startEdit.isPending ? "Starting..." : "Start editing"}
+        {startEdit.isPending ? "启动中..." : "开始编辑"}
       </Button>
     </div>
   );
@@ -99,11 +99,11 @@ function AnalysisInFlight() {
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-text-secondary">
       <MagnifyingGlassIcon size={32} />
       <div className="flex flex-col items-center gap-1">
-        <p className="text-sm">A new commit is being analyzed on this branch</p>
-        <p className="text-2xs">The test suite cannot be edited until the analysis finishes.</p>
+        <p className="text-sm">当前分支正在分析新的提交</p>
+        <p className="text-2xs">分析完成前暂时无法编辑用例集。</p>
       </div>
       <Button variant="outline" size="sm" render={<AppLink to="/app/$appSlug/tests" />}>
-        Back to tests
+        返回测试用例
       </Button>
     </div>
   );
@@ -115,7 +115,7 @@ function EditSessionContent({ snapshotId }: { snapshotId: string }) {
   return (
     <Tabs defaultValue="test-suite" className="flex min-h-0 flex-1 flex-col">
       <TabsList className="shrink-0">
-        <TabsTrigger value="test-suite">Test Suite</TabsTrigger>
+        <TabsTrigger value="test-suite">用例集</TabsTrigger>
         <GenerationsTrigger snapshotId={snapshotId} />
         <ChangesTrigger snapshotId={snapshotId} />
       </TabsList>
@@ -143,7 +143,7 @@ function GenerationsTrigger({ snapshotId }: { snapshotId: string }) {
 
   return (
     <TabsTrigger value="generations" className="gap-1.5">
-      Generations
+      生成记录
       {awaitingCount > 0 && (
         <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-3xs">
           {awaitingCount}
@@ -158,7 +158,7 @@ function ChangesTrigger({ snapshotId }: { snapshotId: string }) {
 
   return (
     <TabsTrigger value="changes" className="gap-1.5">
-      Changes
+      变更
       {session.changes.length > 0 && (
         <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-3xs">
           {session.changes.length}

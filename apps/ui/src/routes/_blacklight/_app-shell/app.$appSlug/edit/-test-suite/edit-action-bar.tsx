@@ -22,7 +22,7 @@ export function EditActionBar({ snapshotId }: { snapshotId: string }) {
         onClick={() => discardEdit.mutate({ snapshotId }, { onSuccess: navigateBack })}
         disabled={isActing}
       >
-        {discardEdit.isPending ? "Discarding..." : "Discard"}
+        {discardEdit.isPending ? "放弃中..." : "放弃修改"}
       </Button>
 
       <Button
@@ -30,7 +30,7 @@ export function EditActionBar({ snapshotId }: { snapshotId: string }) {
         onClick={() => finalizeEdit.mutate({ snapshotId }, { onSuccess: navigateBack })}
         disabled={isActing}
       >
-        {finalizeEdit.isPending ? "Committing..." : "Commit"}
+        {finalizeEdit.isPending ? "提交中..." : "提交修改"}
       </Button>
     </div>
   );

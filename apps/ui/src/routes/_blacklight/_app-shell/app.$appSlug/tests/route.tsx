@@ -50,7 +50,7 @@ function TestsPending() {
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-medium tracking-tight text-text-primary">Tests</h1>
+            <h1 className="text-2xl font-medium tracking-tight text-text-primary">测试用例</h1>
             <Skeleton className="h-8 w-32" />
           </div>
           <Skeleton className="mt-2 h-3 w-40" />
@@ -90,20 +90,18 @@ function BranchMeta({
   modifiedCount: number;
 }) {
   const changeParts: string[] = [];
-  if (addedCount > 0) changeParts.push(`${addedCount} new`);
-  if (modifiedCount > 0) changeParts.push(`${modifiedCount} modified`);
+  if (addedCount > 0) changeParts.push(`${addedCount} 项新增`);
+  if (modifiedCount > 0) changeParts.push(`${modifiedCount} 项修改`);
 
   return (
     <p className="mt-2 flex items-center gap-2 font-mono text-xs text-text-secondary">
-      <span>
-        {testCount} {testCount === 1 ? "test" : "tests"}
-      </span>
+      <span>{testCount} 个用例</span>
       {changeParts.length > 0 && (
         <>
           <span>·</span>
           <span className="flex items-center gap-1.5 text-text-primary">
             <span className="size-1.5 shrink-0 bg-primary" />
-            {changeParts.join(" · ")} on this branch
+            当前分支：{changeParts.join(" · ")}
           </span>
         </>
       )}
@@ -130,15 +128,15 @@ function TestsPage() {
         void navigate({ to: "/app/$appSlug/runs", params: { appSlug: currentApp.slug } });
       },
     }),
-    successToast: { title: "Suite run started" },
-    errorToast: { title: "Failed to start suite run" },
+    successToast: { title: "已开始运行用例集" },
+    errorToast: { title: "启动用例集运行失败" },
   });
 
   const header = (
     <header className="flex items-start justify-between gap-4">
       <div className="min-w-0">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-medium tracking-tight text-text-primary">Tests</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-text-primary">测试用例</h1>
           <BranchPicker />
         </div>
         <BranchMeta testCount={testCount} addedCount={changes.addedCount} modifiedCount={changes.modifiedCount} />
@@ -155,7 +153,7 @@ function TestsPage() {
           render={<AppLink to="/app/$appSlug/generation-progress" />}
         >
           <SparkleIcon size={12} />
-          Generations
+          生成记录
         </Button>
         <Button
           variant="ghost"
@@ -164,7 +162,7 @@ function TestsPage() {
           render={<AppLink to="/app/$appSlug/settings" />}
         >
           <SlidersHorizontalIcon size={12} />
-          Agent instructions
+          智能体指令
         </Button>
         <Button
           variant="ghost"
@@ -173,7 +171,7 @@ function TestsPage() {
           render={<AppLink to="/app/$appSlug/settings/scenarios" />}
         >
           <BroadcastIcon size={12} />
-          Scenarios
+          测试场景
         </Button>
         <Button
           variant="outline"
@@ -183,11 +181,11 @@ function TestsPage() {
           onClick={() => runSuite.mutate({ applicationId: currentApp.id })}
         >
           {runSuite.isPending ? <BrailleSpinner animation="braille" size="sm" /> : <Play className="size-3.5" />}
-          {runSuite.isPending ? "Starting..." : "Run All"}
+          {runSuite.isPending ? "启动中..." : "全部运行"}
         </Button>
         <Button size="sm" className="gap-1.5 font-mono text-2xs" render={<AppLink to="/app/$appSlug/edit" />}>
           <PencilSimpleIcon size={12} />
-          {hasPending ? "Continue editing" : "Edit test suite"}
+          {hasPending ? "继续编辑" : "编辑用例集"}
         </Button>
       </div>
     </header>

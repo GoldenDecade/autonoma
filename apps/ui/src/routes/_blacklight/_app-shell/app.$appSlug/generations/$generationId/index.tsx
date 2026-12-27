@@ -82,7 +82,7 @@ function GenerationDetailPage() {
       const points = output != null ? getStepOverlayPoints(output as Parameters<typeof getStepOverlayPoints>[0]) : [];
       return {
         src,
-        alt: `Step ${step.order} - ${stepDescription(step)}`,
+        alt: `步骤 ${step.order} - ${stepDescription(step)}`,
         points,
         stepNumber: step.order,
         description: stepDescription(step),
@@ -94,7 +94,7 @@ function GenerationDetailPage() {
       {/* Header */}
       <div className="shrink-0 space-y-4 px-6 pt-6">
         <section className="flex items-center justify-end">
-          <div className="hidden items-center gap-2 font-mono text-2xs text-text-tertiary sm:flex">
+          <div className="hidden items-center gap-2 font-mono text-2xs text-text-secondary sm:flex">
             <span>{generation.shortId}</span>
             <CaretRightIcon size={12} />
             <span>{currentApp.name}</span>
@@ -124,7 +124,7 @@ function GenerationDetailPage() {
               aria-label="toggle-generation-plan"
             >
               <FileTextIcon size={14} />
-              {showPlan ? "Close plan" : "View plan"}
+              {showPlan ? "收起计划" : "查看计划"}
             </Button>
             {isAdmin && (
               <Button
@@ -135,7 +135,7 @@ function GenerationDetailPage() {
                 aria-label="toggle-debug-info"
               >
                 <WrenchIcon size={14} />
-                {showDebug ? "Close debug" : "Debug"}
+                {showDebug ? "收起调试" : "调试"}
               </Button>
             )}
             <Badge variant={toGenerationBadgeVariant(status)} className="h-7 px-3 text-xs">
@@ -227,8 +227,8 @@ function GenerationDetailPage() {
 // the sub-label just tells the two apart. System failures return undefined here.
 function agentVerdictLabel(failure: { kind: string } | undefined): string | undefined {
   if (failure == null) return undefined;
-  if (failure.kind === "agent_failed") return "Agent could not complete the test";
-  if (failure.kind === "max_steps") return "Ran out of steps";
+  if (failure.kind === "agent_failed") return "智能体未能完成用例执行";
+  if (failure.kind === "max_steps") return "已达到最大步数限制";
   return undefined;
 }
 
@@ -262,25 +262,25 @@ function GenerationDetailSidebar({
     <div className="flex flex-col gap-4">
       <Panel>
         <PanelBody className="flex flex-col gap-5 p-5">
-          <DetailRow label="Status">
+          <DetailRow label="状态">
             <Badge variant={toGenerationBadgeVariant(status)} className="mt-1">
               {toGenerationStatusLabel(status)}
             </Badge>
           </DetailRow>
 
-          <DetailRow label="Created">
+          <DetailRow label="创建时间">
             <span>{formatDate(createdAt)}</span>
           </DetailRow>
 
-          <DetailRow label="Steps">
+          <DetailRow label="步骤数">
             <span className="font-medium">{stepCount}</span>
-            <span className="ml-1 text-text-tertiary">{stepCount === 1 ? "step" : "steps"}</span>
+            <span className="ml-1 text-text-secondary">步</span>
           </DetailRow>
 
           {test != null && (
             <>
               <Separator />
-              <DetailRow label="Generated Test">
+              <DetailRow label="已生成用例">
                 <AppLink
                   to="/app/$appSlug/tests/$testSlug"
                   params={{ testSlug: test.slug }}
@@ -306,7 +306,7 @@ function GenerationDetailSidebar({
           <div className="mb-3 flex items-center gap-2">
             <LightbulbIcon size={14} className="text-status-warn" />
             <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-status-warn">
-              Reasoning
+              推理说明
             </span>
           </div>
           {verdictLabel != null && <p className="mb-3 text-xs font-medium text-text-secondary">{verdictLabel}</p>}
@@ -314,7 +314,7 @@ function GenerationDetailSidebar({
             <div className="mb-3">
               <ScreenshotLightbox
                 src={reasoningScreenshot}
-                alt="Last step screenshot"
+                alt="最后一步截图"
                 className="w-full border border-status-warn/20"
               />
             </div>
@@ -326,7 +326,7 @@ function GenerationDetailSidebar({
       {videoUrl != null && (
         <Panel>
           <PanelBody className="p-5">
-            <VideoPlayer src={videoUrl} optimizedSrc={optimizedVideoUrl} label="Recording" />
+            <VideoPlayer src={videoUrl} optimizedSrc={optimizedVideoUrl} label="录屏" />
           </PanelBody>
         </Panel>
       )}
@@ -360,7 +360,7 @@ function StepCard({
           {isFailed ? (
             <XCircleIcon size={14} weight="fill" className="text-status-critical" />
           ) : (
-            <span className="font-mono text-3xs text-text-tertiary">{step.order}</span>
+            <span className="font-mono text-3xs text-text-secondary">{step.order}</span>
           )}
         </div>
         {!isLast && <div className="mt-1 h-full w-px bg-border-dim" />}
@@ -380,7 +380,7 @@ function StepCard({
             >
               <img
                 src={screenshot}
-                alt={`Step ${step.order}`}
+                alt={`步骤 ${step.order}`}
                 className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
@@ -388,7 +388,7 @@ function StepCard({
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4 py-3">
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 break-words text-sm font-medium leading-snug text-text-primary">{instruction}</p>
-              <span className="shrink-0 font-mono text-2xs font-medium text-text-tertiary">#{step.order}</span>
+              <span className="shrink-0 font-mono text-2xs font-medium text-text-secondary">#{step.order}</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline" className="w-fit font-mono text-3xs uppercase">
@@ -397,7 +397,7 @@ function StepCard({
               {isFailed && (
                 <Badge variant="critical" className="w-fit gap-1 font-mono text-3xs uppercase">
                   <XCircleIcon size={10} weight="fill" />
-                  {step.errorName ?? "Failed"}
+                  {step.errorName ?? "失败"}
                 </Badge>
               )}
             </div>
@@ -438,7 +438,7 @@ function NoStepsEvidence({
     return (
       <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-border-dim py-14 text-center">
         <StackIcon size={24} className="text-text-secondary" />
-        <p className="text-sm text-text-secondary">Steps will appear here as the AI generates them...</p>
+        <p className="text-sm text-text-secondary">AI 正在生成步骤，内容将在此处实时显示...</p>
       </div>
     );
   }
@@ -447,12 +447,11 @@ function NoStepsEvidence({
     return (
       <div className="flex flex-col gap-3 border border-dashed border-border-dim p-5">
         <p className="text-sm text-text-secondary">
-          No browser steps were persisted. Here is the final state when the run stopped - see the failure reason for
-          what went wrong.
+          未保存浏览器操作步骤。以下为运行停止时的最终界面状态，具体原因请查看失败说明。
         </p>
         <ScreenshotLightbox
           src={finalScreenshot}
-          alt="Final screenshot when the run stopped"
+          alt="运行停止时的最终截图"
           className="max-h-[480px] w-full border border-border-dim object-contain"
         />
       </div>
@@ -462,7 +461,7 @@ function NoStepsEvidence({
   return (
     <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-border-dim py-14 text-center">
       <StackIcon size={24} className="text-text-secondary" />
-      <p className="text-sm text-text-secondary">No browser steps were persisted for this generation.</p>
+      <p className="text-sm text-text-secondary">当前生成记录未保存任何浏览器操作步骤。</p>
       {isAdmin && conversationUrl != null && (
         <a
           href={conversationUrl}
@@ -470,7 +469,7 @@ function NoStepsEvidence({
           rel="noopener noreferrer"
           className="font-mono text-2xs uppercase tracking-widest text-primary-ink hover:underline"
         >
-          View agent conversation
+          查看智能体对话
         </a>
       )}
     </div>
@@ -483,8 +482,8 @@ function PlanPanel({ content }: { content: string }) {
   return (
     <div className="flex h-full flex-col overflow-hidden border border-border-dim">
       <div className="flex shrink-0 items-center gap-2 border-b border-border-dim bg-surface-base px-4 py-3">
-        <FileTextIcon size={14} className="text-text-tertiary" />
-        <span className="font-mono text-2xs font-medium uppercase tracking-wider text-text-tertiary">Test Plan</span>
+        <FileTextIcon size={14} className="text-text-secondary" />
+        <span className="font-mono text-2xs font-medium uppercase tracking-wider text-text-secondary">测试计划</span>
       </div>
       <ScrollArea className="flex-1 bg-surface-raised">
         <div className="p-5">
@@ -542,13 +541,13 @@ function GenerationDetailSkeleton() {
 function NotFoundGeneration() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-      <p className="text-sm font-medium text-text-primary">Generation not found</p>
-      <p className="text-sm text-text-secondary">This generation may have been deleted.</p>
+      <p className="text-sm font-medium text-text-primary">未找到生成记录</p>
+      <p className="text-sm text-text-secondary">该生成记录可能已被删除。</p>
       <AppLink
         to="/app/$appSlug/pull-requests"
         className="mt-2 font-mono text-2xs font-semibold uppercase tracking-widest text-text-primary transition-colors hover:underline"
       >
-        Back to pull requests
+        返回拉取请求
       </AppLink>
     </div>
   );

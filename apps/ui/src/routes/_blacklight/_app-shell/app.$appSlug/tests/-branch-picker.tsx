@@ -35,7 +35,7 @@ export function BranchPicker() {
       <DropdownMenuContent align="start" className="w-80">
         {/* Plain heading, not a DropdownMenuGroupLabel: Base UI's Menu.GroupLabel must live inside a Menu.Group. */}
         <div className="px-2.5 py-1 font-mono text-4xs font-bold uppercase tracking-wider text-text-secondary">
-          Switch branch
+          切换分支
         </div>
         <DropdownMenuSeparator />
         <Suspense fallback={<BranchListSkeleton />}>
