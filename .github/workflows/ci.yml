@@ -2,7 +2,7 @@ name: CI Checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [siyu]
     # No `edited`: a title/body/base tweak has nothing for this suite to re-run,
     # and a run that skips all of its jobs would still publish a "skipped"
     # conclusion over the real one for every required check. Title validation
